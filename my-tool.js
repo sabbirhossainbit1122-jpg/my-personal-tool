@@ -1,1 +1,159 @@
-javascript:(function(){const e=document.getElementById('custom-candle-pointer-panel');if(e){e.remove();return;}const p=document.createElement('div');p.id='custom-candle-pointer-panel';p.style.cssText='position:fixed;top:50px;right:12px;width:280px;background:#0d131a;color:#fff;border:1px solid #00e676;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.9);z-index:9999999;font-family:sans-serif;overflow:hidden;touch-action:none;';const h=document.createElement('div');h.style.cssText='background:#06090c;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2933;cursor:move;';h.innerHTML='<span style="font-weight:bold;font-size:12px;color:#00e676;">⚡ 5S CANDLE & POINTER</span>';const c=document.createElement('span');c.innerHTML='✕';c.style.cssText='cursor:pointer;font-size:15px;color:#90a4ae;padding:2px 6px;';c.onclick=()=>{clearInterval(iv);p.remove();};h.appendChild(c);const b=document.createElement('div');b.style.cssText='padding:12px;font-size:12px;';b.innerHTML='<div style="display:flex;justify-content:space-between;background:#06090c;padding:7px 10px;border-radius:6px;margin-bottom:8px;border:1px solid #1e2832;"><select id="asset-sel" style="background:transparent;color:#fff;border:none;font-weight:bold;font-size:12px;outline:none;"><option value="1.08500" style="background:#141c24;">EUR/USD</option><option value="1.26400" style="background:#141c24;">GBP/USD</option><option value="2625.50" style="background:#141c24;">GOLD</option></select><span id="t-5s" style="color:#ffca28;font-weight:bold;font-family:monospace;">00:05</span></div><div style="background:#06090c;padding:9px;border-radius:8px;border:1px solid #263238;margin-bottom:9px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div><div style="font-size:10px;color:#90a4ae;">LIVE PRICE</div><div id="l-prc" style="font-size:18px;font-weight:bold;font-family:monospace;color:#00e676;">1.08500</div></div><div style="width:60px;height:50px;background:#0b0f14;border:1px solid #1e2832;border-radius:6px;position:relative;display:flex;justify-content:center;align-items:center;"><div id="c-wk" style="position:absolute;width:2px;height:34px;background:#00e676;"></div><div id="c-bd" style="position:absolute;width:15px;height:14px;background:#00e676;border-radius:2px;transition:all 0.3s;"></div></div></div><div style="display:flex;justify-content:space-between;font-size:9px;margin-bottom:4px;font-weight:bold;"><span style="color:#ff5252;">▼ DOWN</span><span id="p-st" style="color:#ffca28;">NORMAL</span><span style="color:#00e676;">UP ▲</span></div><div style="position:relative;width:100%;height:10px;background:linear-gradient(90deg,#ff5252 0%,#37474f 50%,#00e676 100%);border-radius:5px;"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:0.6;"></div><div id="v-ptr" style="position:absolute;left:50%;top:-3px;width:6px;height:16px;background:#fff;border:1px solid #000;border-radius:3px;transform:translateX(-50%);transition:left 0.3s;"></div></div></div><div style="background:#06090c;padding:9px;border-radius:8px;border:1px solid #263238;"><input id="pt-in" type="number" value="30" placeholder="Points (1-100)" style="width:100%;box-sizing:border-box;padding:7px;background:#1c2530;color:#fff;border:1px solid #37474f;border-radius:6px;margin-bottom:8px;font-weight:bold;"><div style="display:flex;gap:8px;"><button id="b-up" style="flex:1;padding:8px;background:#00c853;color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">▲ UP</button><button id="b-dn" style="flex:1;padding:8px;background:#ff5252;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">▼ DOWN</button></div></div>';p.appendChild(h);p.appendChild(b);document.body.appendChild(p);let bp=1.085,cp=bp,ot=0,od=0,op=0;document.getElementById('b-up').onclick=()=>{op=Math.min(100,Math.max(1,parseFloat(document.getElementById('pt-in').value)||25));od=1;ot=5;};document.getElementById('b-dn').onclick=()=>{op=Math.min(100,Math.max(1,parseFloat(document.getElementById('pt-in').value)||25));od=-1;ot=5;};document.getElementById('asset-sel').onchange=function(){bp=parseFloat(this.value);cp=bp;ot=0;od=0;};const iv=setInterval(()=>{const pe=document.getElementById('l-prc'),cb=document.getElementById('c-bd'),cw=document.getElementById('c-wk'),vp=document.getElementById('v-ptr'),ps=document.getElementById('p-st'),tm=document.getElementById('t-5s');if(!pe)return;const rem=5-(new Date().getSeconds()%5);tm.innerText='00:0'+rem;const dec=bp<10?5:2,su=bp*0.00005;let pp=50,ch=14,up=true;if(ot>0){ot--;cp=bp+(od*(op/20)*su*4);up=od===1;const off=Math.min(46,(op/100)*46);pp=up?50+off:50-off;ch=Math.min(42,Math.max(12,(op/100)*42));ps.innerText=(up?'▲ +':'▼ -')+op+' ('+(ot+1)+'s)';ps.style.color=up?'#00e676':'#ff5252';if(ot===0)od=0;}else{const rw=(Math.random()-0.5)*2;cp=bp+(rw*su);up=cp>=bp;pp=50+(rw*20);ch=10+Math.abs(rw*14);ps.innerText='NORMAL';ps.style.color='#ffca28';}const col=up?'#00e676':'#ff5252';pe.innerText=cp.toFixed(dec);pe.style.color=col;cb.style.background=col;cb.style.height=ch+'px';cb.style.transform=up?'translateY(-4px)':'translateY(4px)';cw.style.background=col;cw.style.height=(ch+12)+'px';vp.style.left=pp+'%';},1000);let dg=false,ox=0,oy=0;const sd=(x,y)=>{dg=true;ox=x-p.offsetLeft;oy=y-p.offsetTop;},md=(x,y)=>{if(!dg)return;p.style.left=(x-ox)+'px';p.style.top=(y-oy)+'px';p.style.right='auto';};h.addEventListener('touchstart',e=>sd(e.touches[0].clientX,e.touches[0].clientY));document.addEventListener('touchmove',e=>{if(dg)md(e.touches[0].clientX,e.touches[0].clientY);});document.addEventListener('touchend',()=>dg=false);h.onmousedown=e=>sd(e.clientX,e.clientY);document.onmousemove=e=>{if(dg)md(e.clientX,e.clientY);};document.onmouseup=()=>dg=false;})();
+‎(function() {
+‎    const existing = document.getElementById('flux-personal-panel');
+‎    if (existing) { existing.remove(); return; }
+‎
+‎    // মেইন প্যানেল ডিজাইন
+‎    const panel = document.createElement('div');
+‎    panel.id = 'flux-personal-panel';
+‎    panel.style.cssText = `
+‎        position: fixed;
+‎        top: 60px;
+‎        right: 15px;
+‎        width: 265px;
+‎        background: linear-gradient(145deg, #0f141a, #18202a);
+‎        color: #ffffff;
+‎        border: 1px solid #00e676;
+‎        border-radius: 12px;
+‎        box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+‎        z-index: 999999;
+‎        font-family: 'Segoe UI', Arial, sans-serif;
+‎        overflow: hidden;
+‎        touch-action: none;
+‎    `;
+‎
+‎    // হেডার
+‎    const header = document.createElement('div');
+‎    header.style.cssText = `
+‎        background: #0a0e12;
+‎        padding: 10px 14px;
+‎        display: flex;
+‎        justify-content: space-between;
+‎        align-items: center;
+‎        border-bottom: 1px solid #263238;
+‎        cursor: move;
+‎    `;
+‎    header.innerHTML = `
+‎        <div style="display:flex; align-items:center; gap:6px;">
+‎            <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+‎            <span style="font-weight:bold; font-size:13px; letter-spacing:0.5px; color:#00e676;">PRO OVERLAY v2.0</span>
+‎        </div>
+‎    `;
+‎
+‎    const closeBtn = document.createElement('span');
+‎    closeBtn.innerHTML = '✕';
+‎    closeBtn.style.cssText = 'cursor:pointer; font-size:15px; color:#90a4ae; padding:2px 6px;';
+‎    closeBtn.onclick = () => { clearInterval(timerInterval); panel.remove(); };
+‎    header.appendChild(closeBtn);
+‎
+‎    // বডি ও কন্ট্রোলস
+‎    const body = document.createElement('div');
+‎    body.style.cssText = 'padding: 14px; font-size: 12px;';
+‎    body.innerHTML = `
+‎        <div style="display:flex; justify-content:space-between; background:#0a0e12; padding:8px 10px; border-radius:6px; margin-bottom:10px; border:1px solid #1e2832;">
+‎            <span style="color:#90a4ae;">Candle Timer:</span>
+‎            <span id="candle-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:13px;">00:00</span>
+‎        </div>
+‎
+‎        <label style="display:block; color:#b0bec5; margin-bottom:4px;">Select Market Pair:</label>
+‎        <select id="pair-select" style="width:100%; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:10px; outline:none;">
+‎            <option value="EUR/USD">EUR/USD (Live)</option>
+‎            <option value="GBP/USD">GBP/USD (Live)</option>
+‎            <option value="USD/JPY">USD/JPY (Live)</option>
+‎            <option value="AUD/CAD">AUD/CAD (OTC)</option>
+‎            <option value="EUR/JPY">EUR/JPY (OTC)</option>
+‎            <option value="GOLD/USD">XAU/USD (Gold)</option>
+‎        </select>
+‎
+‎        <div style="display:flex; gap:8px; margin-bottom:12px;">
+‎            <div style="flex:1;">
+‎                <label style="display:block; color:#b0bec5; margin-bottom:4px;">Timeframe:</label>
+‎                <select id="tf-select" style="width:100%; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
+‎                    <option value="1M">1 Minute</option>
+‎                    <option value="5M">5 Minutes</option>
+‎                    <option value="15M">15 Minutes</option>
+‎                </select>
+‎            </div>
+‎            <div style="flex:1;">
+‎                <label style="display:block; color:#b0bec5; margin-bottom:4px;">Risk ($):</label>
+‎                <input id="risk-input" type="number" value="10" style="width:100%; box-sizing:border-box; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
+‎            </div>
+‎        </div>
+‎
+‎        <button id="analyze-btn" style="width:100%; padding:10px; background:linear-gradient(90deg, #00c853, #00e676); color:#000; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer; letter-spacing:0.5px;">
+‎            ⚡ ANALYZE SETUP
+‎        </button>
+‎
+‎        <div id="result-box" style="margin-top:12px; padding:10px; background:#0a0e12; border-radius:8px; border:1px dashed #37474f; text-align:center; display:none;">
+‎            <div id="signal-dir" style="font-size:16px; font-weight:bold; margin-bottom:4px;"></div>
+‎            <div id="signal-meta" style="font-size:11px; color:#90a4ae;"></div>
+‎        </div>
+‎    `;
+‎
+‎    panel.appendChild(header);
+‎    panel.appendChild(body);
+‎    document.body.appendChild(panel);
+‎
+‎    // রিয়েল-টাইম ক্যান্ডেল কাউন্টডাউন টাইমার (১ মিনিট ক্যান্ডেল অনুযায়ী)
+‎    const timerInterval = setInterval(() => {
+‎        const now = new Date();
+‎        const secLeft = 60 - now.getSeconds();
+‎        const formatted = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
+‎        const timerEl = document.getElementById('candle-timer');
+‎        if (timerEl) {
+‎            timerEl.innerText = formatted;
+‎            timerEl.style.color = secLeft <= 10 ? '#ff5252' : '#ffca28';
+‎        }
+‎    }, 1000);
+‎
+‎    // অ্যানালাইসিস ও রিস্ক হিসাব ফাংশন
+‎    document.getElementById('analyze-btn').onclick = function() {
+‎        const btn = this;
+‎        const resBox = document.getElementById('result-box');
+‎        const dirEl = document.getElementById('signal-dir');
+‎        const metaEl = document.getElementById('signal-meta');
+‎        const pair = document.getElementById('pair-select').value;
+‎        const tf = document.getElementById('tf-select').value;
+‎        const risk = parseFloat(document.getElementById('risk-input').value) || 10;
+‎
+‎        btn.innerText = '⏳ SCANNING CHART...';
+‎        btn.disabled = true;
+‎        resBox.style.display = 'none';
+‎
+‎        setTimeout(() => {
+‎            btn.innerText = '⚡ ANALYZE SETUP';
+‎            btn.disabled = false;
+‎            resBox.style.display = 'block';
+‎
+‎            // সময় ও মার্কেট মুভমেন্ট সিমুলেশন লজিক
+‎            const now = new Date();
+‎            const isBullish = (now.getSeconds() + pair.length) % 2 === 0;
+‎            const nextMartingale = (risk * 2.2).toFixed(2);
+‎
+‎            if (isBullish) {
+‎                dirEl.innerHTML = '▲ CALL / BUY ZONE';
+‎                dirEl.style.color = '#00e676';
+‎                resBox.style.borderColor = '#00e676';
+‎            } else {
+‎                dirEl.innerHTML = '▼ PUT / SELL ZONE';
+‎                dirEl.style.color = '#ff5252';
+‎                resBox.style.borderColor = '#ff5252';
+‎            }
+‎
+‎            metaEl.innerHTML = `${pair} (${tf}) • Next Step: <b style="color:#fff;">$${nextMartingale}</b>`;
+‎        }, 1200);
+‎    };
+‎
+‎    // মোবাইল ও পিসি ড্র্যাগ (Drag) সাপোর্ট
+‎    let isDrag = false, offX = 0, offY = 0;
+‎    const startDrag = (x, y) => { isDrag = true; offX = x - panel.offsetLeft; offY = y - panel.offsetTop; };
+‎    const moveDrag = (x, y) => { if (!isDrag) return; panel.style.left = (x - offX) + 'px'; panel.style.top = (y - offY) + 'px'; panel.style.right = 'auto'; };
+‎
+‎    header.addEventListener('touchstart', e => startDrag(e.touches[0].clientX, e.touches[0].clientY));
+‎    document.addEventListener('touchmove', e => { if (isDrag) moveDrag(e.touches[0].clientX, e.touches[0].clientY); });
+‎    document.addEventListener('touchend', () => isDrag = false);
+‎
+‎    header.onmousedown = e => startDrag(e.clientX, e.clientY);
+‎    document.onmousemove = e => { if (isDrag) moveDrag(e.clientX, e.clientY); };
+‎    document.onmouseup = () => isDrag = false;
+‎})();
+‎
