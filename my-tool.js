@@ -1,15 +1,16 @@
 (function() {
-    const existing = document.getElementById('live-data-panel');
+    const existing = document.getElementById('live-pointer-panel');
     if (existing) { existing.remove(); return; }
 
+    // মেইন প্যানেল
     const panel = document.createElement('div');
-    panel.id = 'live-data-panel';
+    panel.id = 'live-pointer-panel';
     panel.style.cssText = `
         position: fixed;
-        top: 60px;
-        right: 15px;
-        width: 270px;
-        background: linear-gradient(145deg, #0b0f14, #141b24);
+        top: 55px;
+        right: 12px;
+        width: 280px;
+        background: linear-gradient(145deg, #0b0f14, #151d26);
         color: #ffffff;
         border: 1px solid #00e676;
         border-radius: 12px;
@@ -20,10 +21,11 @@
         touch-action: none;
     `;
 
+    // হেডার
     const header = document.createElement('div');
     header.style.cssText = `
-        background: #070a0d;
-        padding: 10px 14px;
+        background: #06090c;
+        padding: 9px 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -32,8 +34,8 @@
     `;
     header.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px;">
-            <span id="live-dot" style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:12px; color:#00e676;">LIVE MARKET ENGINE v2</span>
+            <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:12px; color:#00e676;">5S CANDLE & VALUE POINTER</span>
         </div>
     `;
 
@@ -47,33 +49,53 @@
     };
     header.appendChild(closeBtn);
 
+    // বডি
     const body = document.createElement('div');
-    body.style.cssText = 'padding: 14px; font-size: 12px;';
+    body.style.cssText = 'padding: 12px 14px; font-size: 12px;';
     body.innerHTML = `
-        <div style="display:flex; justify-content:space-between; background:#070a0d; padding:8px 10px; border-radius:6px; margin-bottom:10px; border:1px solid #1e2832;">
-            <span style="color:#90a4ae;">Candle Timer:</span>
-            <span id="candle-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:13px;">00:00</span>
+        <div style="display:flex; justify-content:space-between; background:#06090c; padding:7px 10px; border-radius:6px; margin-bottom:9px; border:1px solid #1e2832;">
+            <span style="color:#90a4ae;">5s Candle Timer:</span>
+            <span id="candle-5s-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:13px;">00:05</span>
         </div>
 
-        <label style="display:block; color:#b0bec5; margin-bottom:4px;">Select Live Asset:</label>
-        <select id="asset-select" style="width:100%; padding:7px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:10px; outline:none;">
-            <option value="EURUSDT">EUR/USD (Live)</option>
-            <option value="GBPUSDT">GBP/USD (Live)</option>
+        <select id="asset-select" style="width:100%; padding:7px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:10px; outline:none; font-size:12px;">
+            <option value="EURUSDT">EUR/USD (Live Feed)</option>
+            <option value="GBPUSDT">GBP/USD (Live Feed)</option>
             <option value="PAXGUSDT">GOLD / XAUUSD (Live)</option>
-            <option value="BTCUSDT">BTC/USD (Live)</option>
-            <option value="ETHUSDT">ETH/USD (Live)</option>
+            <option value="BTCUSDT">BTC/USD (Live Feed)</option>
+            <option value="ETHUSDT">ETH/USD (Live Feed)</option>
         </select>
 
-        <div style="background:#070a0d; padding:10px; border-radius:8px; border:1px solid #263238; margin-bottom:10px; text-align:center;">
-            <div style="font-size:10px; color:#90a4ae; margin-bottom:2px;">REAL-TIME PRICE</div>
-            <div id="live-price" style="font-size:18px; font-weight:bold; font-family:monospace; color:#fff;">Connecting...</div>
-            <div id="price-change" style="font-size:11px; margin-top:2px; color:#90a4ae;">Fetching market data...</div>
+        <!-- লাইভ প্রাইস বক্স -->
+        <div style="background:#06090c; padding:9px; border-radius:8px; border:1px solid #263238; margin-bottom:10px; text-align:center;">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#90a4ae; margin-bottom:3px;">
+                <span>5s Open: <b id="open-5s-price" style="color:#fff;">--</b></span>
+                <span>Live Price</span>
+            </div>
+            <div id="live-price" style="font-size:20px; font-weight:bold; font-family:monospace; color:#fff;">Connecting...</div>
+            <div id="price-diff" style="font-size:11px; margin-top:2px; color:#90a4ae;">Waiting for tick...</div>
         </div>
 
-        <div id="signal-box" style="padding:10px; background:#0a0e12; border-radius:8px; border:1px solid #37474f; text-align:center;">
-            <div style="font-size:10px; color:#90a4ae; margin-bottom:3px;">LIVE RSI & MOMENTUM</div>
-            <div id="signal-status" style="font-size:13px; font-weight:bold; color:#ffca28;">WAITING FOR DATA...</div>
-            <div id="rsi-value" style="font-size:11px; color:#b0bec5; margin-top:3px;">0 / 5 ticks collected</div>
+        <!-- ভ্যালু পয়েন্টার (Value Pointer Gauge) -->
+        <div style="background:#06090c; padding:10px; border-radius:8px; border:1px solid #263238; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:6px; font-weight:bold;">
+                <span style="color:#ff5252;">▼ SELL ZONE</span>
+                <span id="pointer-val-text" style="color:#ffca28;">0% (NEUTRAL)</span>
+                <span style="color:#00e676;">BUY ZONE ▲</span>
+            </div>
+            
+            <!-- পয়েন্টার ট্র্যাক বার -->
+            <div style="position:relative; width:100%; height:12px; background:linear-gradient(90deg, #ff5252 0%, #37474f 50%, #00e676 100%); border-radius:6px;">
+                <!-- মাঝখানের সেন্টার মার্কার -->
+                <div style="position:absolute; left:50%; top:-2px; bottom:-2px; width:2px; background:#ffffff; opacity:0.6;"></div>
+                <!-- মুভিং ভ্যালু পয়েন্টার (কাঁটা) -->
+                <div id="value-pointer" style="position:absolute; left:50%; top:-4px; width:6px; height:20px; background:#ffffff; border:1px solid #000; border-radius:3px; transform:translateX(-50%); transition:left 0.3s ease; box-shadow:0 0 8px #fff;"></div>
+            </div>
+        </div>
+
+        <!-- ক্যান্ডেল স্ট্যাটাস -->
+        <div id="candle-status-box" style="padding:8px; background:#090d12; border-radius:8px; border:1px solid #37474f; text-align:center;">
+            <div id="candle-signal" style="font-size:13px; font-weight:bold; color:#ffca28;">INITIALIZING 5S CANDLE...</div>
         </div>
     `;
 
@@ -81,104 +103,113 @@
     panel.appendChild(body);
     document.body.appendChild(panel);
 
-    let priceHistory = [];
     let currentSymbol = 'EURUSDT';
+    let candleOpenPrice = null;
+    let last5sSlot = -1;
 
-    // সঠিক Binance Public API এন্ডপয়েন্ট
+    // সঠিক Binance Public REST API লিংক (যাতে ব্লক বা এরর না হয়)
     async function fetchLivePrice() {
         const priceEl = document.getElementById('live-price');
-        const changeEl = document.getElementById('price-change');
-        const statusEl = document.getElementById('signal-status');
-        const rsiEl = document.getElementById('rsi-value');
-        const boxEl = document.getElementById('signal-box');
+        const openEl = document.getElementById('open-5s-price');
+        const diffEl = document.getElementById('price-diff');
+        const pointerEl = document.getElementById('value-pointer');
+        const ptrTextEl = document.getElementById('pointer-val-text');
+        const sigEl = document.getElementById('candle-signal');
+        const boxEl = document.getElementById('candle-status-box');
 
         if (!priceEl) return;
 
         try {
             const apiUrl = 'https://binance.com' + currentSymbol;
             const res = await fetch(apiUrl);
+            if (!res.ok) throw new Error('Network error');
             
-            if (!res.ok) throw new Error('API Error');
             const data = await res.json();
             const price = parseFloat(data.price);
-
             const decimals = (currentSymbol.includes('EUR') || currentSymbol.includes('GBP')) ? 5 : 2;
-            const prevPrice = priceHistory.length > 0 ? priceHistory[priceHistory.length - 1] : price;
+
+            // প্রতি ৫ সেকেন্ডে নতুন ক্যান্ডেল ওপেন প্রাইস সেট করা
+            const nowSec = Math.floor(Date.now() / 1000);
+            const current5sSlot = Math.floor(nowSec / 5);
+
+            if (current5sSlot !== last5sSlot || candleOpenPrice === null) {
+                last5sSlot = current5sSlot;
+                candleOpenPrice = price;
+                openEl.innerText = candleOpenPrice.toFixed(decimals);
+            }
 
             priceEl.innerText = price.toFixed(decimals);
 
-            if (price > prevPrice) {
+            // ৫ সেকেন্ড ক্যান্ডেল ওপেন প্রাইস থেকে বর্তমান প্রাইসের পার্থক্য
+            const diff = price - candleOpenPrice;
+            const pctChange = (diff / candleOpenPrice) * 100;
+
+            // ভ্যালু পয়েন্টার পজিশন হিসাব (৫০% হলো মাঝখান; প্রাইস বাড়লে ৫০%-১০০%, কমলে ০%-৫০%)
+            const sensitivity = currentSymbol.includes('EUR') || currentSymbol.includes('GBP') ? 4000 : 1200;
+            let pointerPercent = 50 + (pctChange * sensitivity);
+            pointerPercent = Math.max(4, Math.min(96, pointerPercent)); // ৪% থেকে ৯৬% এর মধ্যে সীমাবদ্ধ
+
+            pointerEl.style.left = pointerPercent + '%';
+
+            if (diff > 0) {
                 priceEl.style.color = '#00e676';
-                changeEl.innerHTML = `<span style="color:#00e676;">▲ +${(price - prevPrice).toFixed(decimals)}</span>`;
-            } else if (price < prevPrice) {
+                diffEl.innerHTML = `<span style="color:#00e676;">▲ +${diff.toFixed(decimals)} (5s Bullish)</span>`;
+                ptrTextEl.innerText = `+${Math.round((pointerPercent - 50) * 2)}% (UP)`;
+                ptrTextEl.style.color = '#00e676';
+                sigEl.innerText = '▲ 5S CANDLE PUSHING UP';
+                sigEl.style.color = '#00e676';
+                boxEl.style.borderColor = '#00e676';
+            } else if (diff < 0) {
                 priceEl.style.color = '#ff5252';
-                changeEl.innerHTML = `<span style="color:#ff5252;">▼ ${(price - prevPrice).toFixed(decimals)}</span>`;
+                diffEl.innerHTML = `<span style="color:#ff5252;">▼ ${diff.toFixed(decimals)} (5s Bearish)</span>`;
+                ptrTextEl.innerText = `-${Math.round((50 - pointerPercent) * 2)}% (DOWN)`;
+                ptrTextEl.style.color = '#ff5252';
+                sigEl.innerText = '▼ 5S CANDLE PUSHING DOWN';
+                sigEl.style.color = '#ff5252';
+                boxEl.style.borderColor = '#ff5252';
             } else {
-                changeEl.innerHTML = `<span style="color:#90a4ae;">● No change</span>`;
+                priceEl.style.color = '#ffffff';
+                diffEl.innerHTML = `<span style="color:#90a4ae;">● At 5s Candle Open</span>`;
+                ptrTextEl.innerText = '0% (CENTER)';
+                ptrTextEl.style.color = '#ffca28';
+                sigEl.innerText = '⚖️ 5S CANDLE NEUTRAL';
+                sigEl.style.color = '#ffca28';
+                boxEl.style.borderColor = '#37474f';
             }
 
-            priceHistory.push(price);
-            if (priceHistory.length > 15) priceHistory.shift();
-
-            if (priceHistory.length >= 5) {
-                let gains = 0, losses = 0;
-                for (let i = 1; i < priceHistory.length; i++) {
-                    let diff = priceHistory[i] - priceHistory[i - 1];
-                    if (diff >= 0) gains += diff;
-                    else losses -= diff;
-                }
-                let rs = losses === 0 ? 100 : gains / losses;
-                let rsi = 100 - (100 / (1 + rs));
-
-                rsiEl.innerText = `Live RSI: ${rsi.toFixed(1)} (${priceHistory.length} ticks)`;
-
-                if (rsi >= 70) {
-                    statusEl.innerText = '▼ OVERBOUGHT (SELL ZONE)';
-                    statusEl.style.color = '#ff5252';
-                    boxEl.style.borderColor = '#ff5252';
-                } else if (rsi <= 30) {
-                    statusEl.innerText = '▲ OVERSOLD (BUY ZONE)';
-                    statusEl.style.color = '#00e676';
-                    boxEl.style.borderColor = '#00e676';
-                } else {
-                    statusEl.innerText = '⚖️ NEUTRAL / SIDEWAYS';
-                    statusEl.style.color = '#ffca28';
-                    boxEl.style.borderColor = '#37474f';
-                }
-            } else {
-                rsiEl.innerText = `${priceHistory.length} / 5 ticks collected...`;
-            }
         } catch (err) {
-            priceEl.innerText = 'Blocked';
+            priceEl.innerText = 'CSP Blocked';
             priceEl.style.color = '#ff5252';
-            changeEl.innerHTML = '<span style="color:#ffca28;">এই পেজের সিকিউরিটি বাইরের ডেটা ব্লক করেছে</span>';
-            statusEl.innerText = 'OPEN IN NEW TAB';
-            rsiEl.innerText = 'Google বা সাধারণ ট্যাবে ওপেন করুন';
+            diffEl.innerHTML = '<span style="color:#ffca28;">এই পেজটি বাইরের API ব্লক করেছে</span>';
+            sigEl.innerText = '⚠️ USE IN NORMAL TAB';
         }
     }
 
+    // পেয়ার পরিবর্তন করলে ক্যান্ডেল রিসেট
     document.getElementById('asset-select').onchange = function() {
         currentSymbol = this.value;
-        priceHistory = [];
+        candleOpenPrice = null;
+        last5sSlot = -1;
         document.getElementById('live-price').innerText = 'Loading...';
-        document.getElementById('signal-status').innerText = 'WAITING FOR DATA...';
         fetchLivePrice();
     };
 
+    // প্রতি ১ সেকেন্ডে লাইভ প্রাইস ও ভ্যালু পয়েন্টার আপডেট
     fetchLivePrice();
-    const dataInterval = setInterval(fetchLivePrice, 2000);
+    const dataInterval = setInterval(fetchLivePrice, 1000);
 
+    // ৫ সেকেন্ড ক্যান্ডেল কাউন্টডাউন টাইমার
     const timerInterval = setInterval(() => {
-        const now = new Date();
-        const secLeft = 60 - now.getSeconds();
-        const formatted = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
-        const timerEl = document.getElementById('candle-timer');
+        const sec = new Date().getSeconds();
+        const rem = 5 - (sec % 5);
+        const timerEl = document.getElementById('candle-5s-timer');
         if (timerEl) {
-            timerEl.innerText = formatted;
-            timerEl.style.color = secLeft <= 10 ? '#ff5252' : '#ffca28';
+            timerEl.innerText = '00:0' + rem;
+            timerEl.style.color = rem === 1 ? '#ff5252' : '#ffca28';
         }
-    }, 1000);
+    }, 500);
 
+    // মোবাইল টাচ ও পিসি মাউস ড্র্যাগ সাপোর্ট
     let isDrag = false, offX = 0, offY = 0;
     const startDrag = (x, y) => { isDrag = true; offX = x - panel.offsetLeft; offY = y - panel.offsetTop; };
     const moveDrag = (x, y) => { if (!isDrag) return; panel.style.left = (x - offX) + 'px'; panel.style.top = (y - offY) + 'px'; panel.style.right = 'auto'; };
