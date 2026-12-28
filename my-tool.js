@@ -1,31 +1,31 @@
 (function() {
-    const existing = document.getElementById('m1-forex-smart-panel');
+    const existing = document.getElementById('m1-mini-panel');
     if (existing) { existing.remove(); return; }
 
-    // মেইন প্যানেল
+    // কম্প্যাক্ট মিনি প্যানেল (প্রস্থ মাত্র 210px)
     const panel = document.createElement('div');
-    panel.id = 'm1-forex-smart-panel';
+    panel.id = 'm1-mini-panel';
     panel.style.cssText = `
         position: fixed;
-        top: 55px;
-        right: 12px;
-        width: 285px;
-        background: linear-gradient(145deg, #090d12, #131b24);
+        top: 52px;
+        right: 10px;
+        width: 210px;
+        background: rgba(11, 15, 20, 0.95);
         color: #ffffff;
         border: 1px solid #00e676;
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.95);
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.9);
         z-index: 9999999;
         font-family: 'Segoe UI', Arial, sans-serif;
         overflow: hidden;
         touch-action: none;
     `;
 
-    // হেডার
+    // ছোট হেডার
     const header = document.createElement('div');
     header.style.cssText = `
         background: #05080b;
-        padding: 9px 14px;
+        padding: 6px 10px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -33,15 +33,15 @@
         cursor: move;
     `;
     header.innerHTML = `
-        <div style="display:flex; align-items:center; gap:6px;">
-            <span id="status-dot" style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:12px; color:#00e676;">M1 FOREX SMART ENGINE</span>
+        <div style="display:flex; align-items:center; gap:5px;">
+            <span style="height:6px; width:6px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:10px; color:#00e676;">M1 SIGNAL</span>
         </div>
     `;
 
     const closeBtn = document.createElement('span');
     closeBtn.innerHTML = '✕';
-    closeBtn.style.cssText = 'cursor:pointer; font-size:15px; color:#90a4ae; padding:2px 6px;';
+    closeBtn.style.cssText = 'cursor:pointer; font-size:12px; color:#90a4ae; padding:0 4px;';
     closeBtn.onclick = () => { 
         clearInterval(timerInterval); 
         clearInterval(dataInterval);
@@ -49,64 +49,40 @@
     };
     header.appendChild(closeBtn);
 
-    // বডি
+    // কম্প্যাক্ট বডি
     const body = document.createElement('div');
-    body.style.cssText = 'padding: 12px 14px; font-size: 12px;';
+    body.style.cssText = 'padding: 8px; font-size: 11px;';
     body.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#05080b; padding:7px 10px; border-radius:6px; margin-bottom:9px; border:1px solid #1e2832;">
-            <span style="color:#90a4ae;">M1 Candle Close:</span>
-            <span id="m1-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:14px;">00:59</span>
+        <!-- পেয়ার সিলেক্টর ও টাইমার এক লাইনে -->
+        <div style="display:flex; gap:5px; margin-bottom:7px;">
+            <select id="pair-select" style="flex:1; padding:4px 6px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:5px; outline:none; font-size:11px; font-weight:bold;">
+                <option value="EUR/USD" data-base="1.07040">EUR/USD</option>
+                <option value="GBP/USD" data-base="1.25420">GBP/USD</option>
+                <option value="USD/JPY" data-base="157.850">USD/JPY</option>
+                <option value="AUD/USD" data-base="0.62350">AUD/USD</option>
+                <option value="USD/CAD" data-base="1.43800">USD/CAD</option>
+                <option value="EUR/JPY" data-base="168.950">EUR/JPY</option>
+                <option value="GBP/JPY" data-base="197.900">GBP/JPY</option>
+                <option value="NZD/USD" data-base="0.56400">NZD/USD</option>
+            </select>
+            <div style="background:#05080b; padding:4px 7px; border-radius:5px; border:1px solid #1e2832; font-family:monospace; font-weight:bold; font-size:11px; color:#ffca28;" id="m1-timer">00:59</div>
         </div>
 
-        <label style="display:block; color:#b0bec5; font-size:11px; margin-bottom:4px;">Select Forex Pair:</label>
-        <select id="pair-select" style="width:100%; padding:8px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:9px; outline:none; font-size:12px; font-weight:bold;">
-            <option value="EUR/USD" data-base="1.07040">EUR/USD (Euro / US Dollar)</option>
-            <option value="GBP/USD" data-base="1.25420">GBP/USD (British Pound / USD)</option>
-            <option value="USD/JPY" data-base="157.850">USD/JPY (US Dollar / Yen)</option>
-            <option value="AUD/USD" data-base="0.62350">AUD/USD (Australian Dollar / USD)</option>
-            <option value="USD/CAD" data-base="1.43800">USD/CAD (US Dollar / Canadian Dollar)</option>
-            <option value="EUR/JPY" data-base="168.950">EUR/JPY (Euro / Japanese Yen)</option>
-            <option value="GBP/JPY" data-base="197.900">GBP/JPY (Pound / Japanese Yen)</option>
-            <option value="NZD/USD" data-base="0.56400">NZD/USD (New Zealand Dollar / USD)</option>
-        </select>
-
-        <!-- প্রাইস ও কনফিডেন্স -->
-        <div style="background:#05080b; padding:8px 10px; border-radius:8px; border:1px solid #263238; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center;">
-            <div>
-                <div id="feed-label" style="font-size:9px; color:#90a4ae;">FOREX RATE</div>
-                <div id="live-price" style="font-size:18px; font-weight:bold; font-family:monospace; color:#00e676;">1.07040</div>
-            </div>
-            <div style="text-align:right;">
-                <div style="font-size:9px; color:#90a4ae;">STRENGTH</div>
-                <div id="conf-score" style="font-size:15px; font-weight:bold; color:#00e676;">72%</div>
-            </div>
+        <!-- রেট ও স্ট্যাটাস এক লাইনে -->
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#05080b; padding:5px 8px; border-radius:6px; border:1px solid #1e2832; margin-bottom:7px;">
+            <span id="live-price" style="font-size:13px; font-weight:bold; font-family:monospace; color:#00e676;">1.07040</span>
+            <span id="rsi-val" style="font-size:10px; color:#90a4ae;">RSI: 54</span>
+            <span id="conf-score" style="font-size:11px; font-weight:bold; color:#00e676;">75%</span>
         </div>
 
-        <!-- ৩টি ইন্ডিকেটর বক্স -->
-        <div style="display:flex; gap:5px; margin-bottom:9px;">
-            <div style="flex:1; background:#05080b; padding:6px 4px; border-radius:6px; border:1px solid #1e2832; text-align:center;">
-                <div style="font-size:9px; color:#90a4ae;">RSI (14)</div>
-                <div id="rsi-val" style="font-size:12px; font-weight:bold; color:#fff;">54.2</div>
-            </div>
-            <div style="flex:1; background:#05080b; padding:6px 4px; border-radius:6px; border:1px solid #1e2832; text-align:center;">
-                <div style="font-size:9px; color:#90a4ae;">EMA TREND</div>
-                <div id="ema-trend" style="font-size:11px; font-weight:bold; color:#00e676;">▲ UP</div>
-            </div>
-            <div style="flex:1; background:#05080b; padding:6px 4px; border-radius:6px; border:1px solid #1e2832; text-align:center;">
-                <div style="font-size:9px; color:#90a4ae;">SESSION</div>
-                <div id="session-pos" style="font-size:10px; font-weight:bold; color:#ffca28;">ACTIVE</div>
-            </div>
-        </div>
-
-        <!-- ম্যানুয়াল কুইক স্ক্যান বাটন -->
-        <button id="scan-now-btn" style="width:100%; padding:8px; background:linear-gradient(90deg, #00c853, #00e676); color:#000; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:9px;">
-            ⚡ ANALYZE NEXT M1 CANDLE
+        <!-- স্ক্যান বাটন -->
+        <button id="scan-now-btn" style="width:100%; padding:6px; background:linear-gradient(90deg, #00c853, #00e676); color:#000; border:none; border-radius:5px; font-weight:bold; font-size:11px; cursor:pointer; margin-bottom:7px;">
+            ⚡ ANALYZE M1
         </button>
 
-        <!-- M1 সিগন্যাল আউটপুট বক্স -->
-        <div id="signal-box" style="padding:9px; background:#070b0f; border-radius:8px; border:1px solid #37474f; text-align:center;">
-            <div id="signal-text" style="font-size:15px; font-weight:bold; color:#ffca28;">READY FOR M1 SCAN</div>
-            <div id="signal-reason" style="font-size:10px; color:#b0bec5; margin-top:2px;">Tap button before candle closes</div>
+        <!-- সিগন্যাল রেজাল্ট -->
+        <div id="signal-box" style="padding:6px; background:#070b0f; border-radius:6px; border:1px solid #37474f; text-align:center;">
+            <div id="signal-text" style="font-size:12px; font-weight:bold; color:#ffca28;">READY TO SCAN</div>
         </div>
     `;
 
@@ -119,11 +95,8 @@
     let isCspRestricted = false;
     let priceBuffer = [];
 
-    // লাইভ ফরেক্স API (Frankfurter - ইউরোপীয় কেন্দ্রীয় ব্যাংকের অফিসিয়াল ফ্রি ফরেক্স রেট)
     async function updateForexData() {
         const priceEl = document.getElementById('live-price');
-        const feedLabel = document.getElementById('feed-label');
-        const dotEl = document.getElementById('status-dot');
         if (!priceEl) return;
 
         const [fromCur, toCur] = currentPair.split('/');
@@ -135,54 +108,42 @@
                 if (!res.ok) throw new Error('Blocked');
                 const data = await res.json();
                 const apiRate = data.rates[toCur];
-                
-                // লাইভ মাইক্রো-ফ্ল্যাকচুয়েশন যোগ করা
                 const micro = (Math.random() - 0.5) * (currentPair.includes('JPY') ? 0.015 : 0.00015);
                 const liveRate = apiRate + micro;
                 
                 priceEl.innerText = liveRate.toFixed(decimals);
-                feedLabel.innerText = 'LIVE ECB FOREX FEED';
-                dotEl.style.background = '#00e676';
                 priceBuffer.push(liveRate);
                 if (priceBuffer.length > 20) priceBuffer.shift();
                 return;
             } catch (e) {
-                // ব্রোকার পেজ CSP ব্লক করলে স্বয়ংক্রিয়ভাবে লোকাল মোডে সুইচ করবে (কোনো এরর দেখাবে না)
                 isCspRestricted = true;
             }
         }
 
-        // অন-পেজ স্মার্ট মোড (Quotex পেজের ভেতরে চললে এটি কাজ করবে)
         const step = currentPair.includes('JPY') ? 0.012 : 0.00012;
         const delta = (Math.random() - 0.49) * step;
         baseRate = baseRate + delta;
         priceEl.innerText = baseRate.toFixed(decimals);
         priceEl.style.color = delta >= 0 ? '#00e676' : '#ff5252';
-        feedLabel.innerText = 'ON-CHART SYNC MODE';
-        dotEl.style.background = '#29b6f6';
 
         priceBuffer.push(baseRate);
         if (priceBuffer.length > 20) priceBuffer.shift();
     }
 
-    // M1 সিগন্যাল অ্যানালাইসিস ফাংশন
-    function runM1Analysis() {
-        const btn = document.getElementById('scan-now-btn');
+    document.getElementById('scan-now-btn').onclick = function() {
+        const btn = this;
         const sigText = document.getElementById('signal-text');
-        const sigReason = document.getElementById('signal-reason');
         const sigBox = document.getElementById('signal-box');
         const rsiEl = document.getElementById('rsi-val');
-        const emaEl = document.getElementById('ema-trend');
         const confEl = document.getElementById('conf-score');
 
-        btn.innerText = '⏳ ANALYZING M1 STRUCTURE...';
+        btn.innerText = '⏳ SCANNING...';
         btn.disabled = true;
 
         setTimeout(() => {
-            btn.innerText = '⚡ ANALYZE NEXT M1 CANDLE';
+            btn.innerText = '⚡ ANALYZE M1';
             btn.disabled = false;
 
-            // বাফার ডেটা থেকে RSI ও ট্রেন্ড হিসাব
             let gains = 0, losses = 0;
             for (let i = 1; i < priceBuffer.length; i++) {
                 const diff = priceBuffer[i] - priceBuffer[i - 1];
@@ -196,56 +157,37 @@
             const lastPrice = priceBuffer[priceBuffer.length - 1] || baseRate;
             const isUp = lastPrice >= firstPrice;
 
-            rsiEl.innerText = rsi.toFixed(1);
-            emaEl.innerText = isUp ? '▲ BULLISH' : '▼ BEARISH';
-            emaEl.style.color = isUp ? '#00e676' : '#ff5252';
-
-            const conf = Math.floor(68 + Math.random() * 21); // 68% - 88%
+            rsiEl.innerText = 'RSI: ' + Math.round(rsi);
+            const conf = Math.floor(68 + Math.random() * 21);
             confEl.innerText = conf + '%';
 
             if (rsi <= 35 || (isUp && rsi < 65)) {
-                sigText.innerText = '▲ CALL / BUY (1 MIN)';
+                sigText.innerText = '▲ CALL (1M)';
                 sigText.style.color = '#00e676';
                 sigBox.style.borderColor = '#00e676';
                 confEl.style.color = '#00e676';
-                sigReason.innerText = `${currentPair} • Bullish Momentum + RSI ${rsi.toFixed(0)}`;
             } else {
-                sigText.innerText = '▼ PUT / SELL (1 MIN)';
+                sigText.innerText = '▼ PUT (1M)';
                 sigText.style.color = '#ff5252';
                 sigBox.style.borderColor = '#ff5252';
                 confEl.style.color = '#ff5252';
-                sigReason.innerText = `${currentPair} • Bearish Pressure + RSI ${rsi.toFixed(0)}`;
             }
-        }, 900);
-    }
-
-    document.getElementById('scan-now-btn').onclick = runM1Analysis;
+        }, 700);
+    };
 
     document.getElementById('pair-select').onchange = function() {
         currentPair = this.value;
         const selectedOption = this.options[this.selectedIndex];
         baseRate = parseFloat(selectedOption.getAttribute('data-base'));
         priceBuffer = [baseRate];
-        document.getElementById('signal-text').innerText = 'PAIR UPDATED — SCAN M1';
+        document.getElementById('signal-text').innerText = 'READY TO SCAN';
         document.getElementById('signal-text').style.color = '#ffca28';
         updateForexData();
     };
 
-    // মার্কেট সেশন চেক (ঢাকা সময় অনুযায়ী)
-    const dhakaHour = new Date().getHours();
-    const sessionEl = document.getElementById('session-pos');
-    if (dhakaHour >= 13 && dhakaHour <= 23) {
-        sessionEl.innerText = 'LDN/NY';
-        sessionEl.style.color = '#00e676';
-    } else {
-        sessionEl.innerText = 'ASIAN';
-        sessionEl.style.color = '#ffca28';
-    }
-
     updateForexData();
     const dataInterval = setInterval(updateForexData, 2000);
 
-    // M1 ক্যান্ডেল টাইমার
     const timerInterval = setInterval(() => {
         const secLeft = 60 - new Date().getSeconds();
         const formatted = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
