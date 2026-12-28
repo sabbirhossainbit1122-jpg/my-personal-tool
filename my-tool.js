@@ -1,118 +1,94 @@
 (function() {
-    const existing = document.getElementById('ai-scan-panel');
+    const existing = document.getElementById('tv-overlay-panel');
     if (existing) { existing.remove(); return; }
-
-    // ফুল-স্ক্রিন স্ক্যানার লাইন তৈরি (ভিজ্যুয়াল ইফেক্ট)
-    const scannerLine = document.createElement('div');
-    scannerLine.id = 'ai-screen-scanner';
-    scannerLine.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 3px;
-        background: linear-gradient(90deg, transparent, #00e676, #00b0ff, transparent);
-        box-shadow: 0 0 15px #00e676, 0 0 30px #00b0ff;
-        z-index: 999998;
-        display: none;
-        pointer-events: none;
-    `;
-    document.body.appendChild(scannerLine);
 
     // মেইন প্যানেল
     const panel = document.createElement('div');
-    panel.id = 'ai-scan-panel';
+    panel.id = 'tv-overlay-panel';
     panel.style.cssText = `
         position: fixed;
-        top: 60px;
-        right: 15px;
-        width: 265px;
-        background: linear-gradient(145deg, #0b0f14, #151c24);
+        top: 50px;
+        right: 10px;
+        width: 310px;
+        background: #131722;
         color: #ffffff;
-        border: 1px solid #00e676;
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+        border: 1px solid #2962ff;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.85);
         z-index: 999999;
-        font-family: 'Segoe UI', Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
         overflow: hidden;
         touch-action: none;
     `;
 
-    // হেডার
+    // হেডার (ড্র্যাগ করার জন্য)
     const header = document.createElement('div');
     header.style.cssText = `
-        background: #070a0d;
-        padding: 10px 14px;
+        background: #1e222d;
+        padding: 8px 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #1f2933;
+        border-bottom: 1px solid #2a2e39;
         cursor: move;
     `;
     header.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px;">
-            <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:13px; color:#00e676;">AI VISION SCANNER</span>
+            <span style="height:8px; width:8px; background:#2962ff; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:12px; color:#fff;">TRADINGVIEW LIVE CHART</span>
         </div>
     `;
 
     const closeBtn = document.createElement('span');
     closeBtn.innerHTML = '✕';
-    closeBtn.style.cssText = 'cursor:pointer; font-size:15px; color:#90a4ae; padding:2px 6px;';
-    closeBtn.onclick = () => { 
-        clearInterval(timerInterval); 
-        panel.remove(); 
-        scannerLine.remove();
-    };
+    closeBtn.style.cssText = 'cursor:pointer; font-size:15px; color:#787b86; padding:2px 6px;';
+    closeBtn.onclick = () => { clearInterval(timerInterval); panel.remove(); };
     header.appendChild(closeBtn);
 
-    // বডি
-    const body = document.createElement('div');
-    body.style.cssText = 'padding: 14px; font-size: 12px;';
-    body.innerHTML = `
-        <div style="display:flex; justify-content:space-between; background:#070a0d; padding:8px 10px; border-radius:6px; margin-bottom:10px; border:1px solid #1e2832;">
-            <span style="color:#90a4ae;">Next Candle:</span>
-            <span id="candle-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:13px;">00:00</span>
-        </div>
-
-        <label style="display:block; color:#b0bec5; margin-bottom:4px;">Target Asset:</label>
-        <select id="pair-select" style="width:100%; padding:7px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:10px; outline:none;">
-            <option value="EUR/USD">EUR/USD</option>
-            <option value="GBP/USD">GBP/USD</option>
-            <option value="USD/JPY">USD/JPY</option>
-            <option value="AUD/CAD">AUD/CAD (OTC)</option>
-            <option value="XAU/USD">GOLD (XAU/USD)</option>
+    // কন্ট্রোল বার (পেয়ার পরিবর্তন ও টাইমার)
+    const controls = document.createElement('div');
+    controls.style.cssText = 'padding: 8px 10px; background: #131722; display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid #2a2e39;';
+    controls.innerHTML = `
+        <select id="tv-symbol-select" style="flex:1; padding:5px; background:#2a2e39; color:#fff; border:1px solid #363a45; border-radius:4px; font-size:11px; outline:none;">
+            <option value="FX:EURUSD">EUR/USD</option>
+            <option value="FX:GBPUSD">GBP/USD</option>
+            <option value="FX:USDJPY">USD/JPY</option>
+            <option value="FX:AUDCAD">AUD/CAD</option>
+            <option value="OANDA:XAUUSD">GOLD (XAU/USD)</option>
+            <option value="BINANCE:BTCUSDT">BTC/USDT</option>
         </select>
-
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <div style="flex:1;">
-                <label style="display:block; color:#b0bec5; margin-bottom:4px;">Timeframe:</label>
-                <select id="tf-select" style="width:100%; padding:7px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
-                    <option value="1M">1 Min</option>
-                    <option value="5M">5 Min</option>
-                </select>
-            </div>
-            <div style="flex:1;">
-                <label style="display:block; color:#b0bec5; margin-bottom:4px;">Amount ($):</label>
-                <input id="risk-input" type="number" value="10" style="width:100%; box-sizing:border-box; padding:7px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
-            </div>
-        </div>
-
-        <button id="start-scan-btn" style="width:100%; padding:10px; background:linear-gradient(90deg, #00c853, #00e676); color:#000; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">
-            ▶ START AI SCAN
-        </button>
-
-        <div id="scan-status" style="margin-top:10px; font-size:11px; color:#00b0ff; text-align:center; display:none;"></div>
-
-        <div id="result-box" style="margin-top:10px; padding:10px; background:#070a0d; border-radius:8px; border:1px dashed #37474f; text-align:center; display:none;">
-            <div id="signal-dir" style="font-size:16px; font-weight:bold; margin-bottom:4px;"></div>
-            <div id="signal-meta" style="font-size:11px; color:#90a4ae;"></div>
+        <div style="background:#1e222d; padding:4px 8px; border-radius:4px; font-size:11px; border:1px solid #2a2e39;">
+            ⏱ <span id="candle-timer" style="color:#ffca28; font-weight:bold; font-family:monospace;">00:00</span>
         </div>
     `;
 
+    // TradingView চার্ট কন্টেইনার
+    const chartBox = document.createElement('div');
+    chartBox.id = 'tv-chart-container';
+    chartBox.style.cssText = 'width: 100%; height: 230px; background: #131722;';
+
     panel.appendChild(header);
-    panel.appendChild(body);
+    panel.appendChild(controls);
+    panel.appendChild(chartBox);
     document.body.appendChild(panel);
+
+    // TradingView লাইভ চার্ট লোড করার ফাংশন (Iframe Widget)
+    function loadTVChart(symbol) {
+        chartBox.innerHTML = '';
+        const iframe = document.createElement('iframe');
+        const tvUrl = `https://tradingview.com{encodeURIComponent(symbol)}&interval=1&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=131722&studies=RSI%40tv-basicstudies&theme=dark&style=1&timezone=Asia%2FDhaka`;
+        iframe.src = tvUrl;
+        iframe.style.cssText = 'width: 100%; height: 100%; border: none;';
+        chartBox.appendChild(iframe);
+    }
+
+    // প্রথমবার ডিফল্ট চার্ট লোড
+    loadTVChart('FX:EURUSD');
+
+    // পেয়ার পরিবর্তন করলে নতুন চার্ট লোড হবে
+    document.getElementById('tv-symbol-select').onchange = function() {
+        loadTVChart(this.value);
+    };
 
     // ক্যান্ডেল টাইমার
     const timerInterval = setInterval(() => {
@@ -126,58 +102,7 @@
         }
     }, 1000);
 
-    // ফুল-স্ক্রিন স্ক্যান অ্যানিমেশন ও রেজাল্ট
-    document.getElementById('start-scan-btn').onclick = function() {
-        const btn = this;
-        const statusEl = document.getElementById('scan-status');
-        const resBox = document.getElementById('result-box');
-        const dirEl = document.getElementById('signal-dir');
-        const metaEl = document.getElementById('signal-meta');
-        const pair = document.getElementById('pair-select').value;
-        const tf = document.getElementById('tf-select').value;
-        const amt = parseFloat(document.getElementById('risk-input').value) || 10;
-
-        btn.disabled = true;
-        btn.innerText = 'SCANNING SCREEN...';
-        resBox.style.display = 'none';
-        statusEl.style.display = 'block';
-        statusEl.innerText = '🔍 Analyzing screen viewport & price zones...';
-
-        // স্ক্রিন স্ক্যান অ্যানিমেশন চালু
-        scannerLine.style.display = 'block';
-        let pos = 0;
-        let direction = 1;
-        const scanAnim = setInterval(() => {
-            pos += 12 * direction;
-            if (pos >= window.innerHeight) direction = -1;
-            if (pos <= 0) direction = 1;
-            scannerLine.style.top = pos + 'px';
-        }, 16);
-
-        setTimeout(() => {
-            clearInterval(scanAnim);
-            scannerLine.style.display = 'none';
-            statusEl.style.display = 'none';
-            btn.disabled = false;
-            btn.innerText = '▶ START AI SCAN';
-            resBox.style.display = 'block';
-
-            // ভিজ্যুয়াল আউটপুট (শুধুমাত্র ডেমো/অ্যানালাইসিস প্রদর্শনের জন্য)
-            const isUp = (new Date().getSeconds() + pair.length) % 2 === 0;
-            if (isUp) {
-                dirEl.innerHTML = '▲ CALL (SIMULATED)';
-                dirEl.style.color = '#00e676';
-                resBox.style.borderColor = '#00e676';
-            } else {
-                dirEl.innerHTML = '▼ PUT (SIMULATED)';
-                dirEl.style.color = '#ff5252';
-                resBox.style.borderColor = '#ff5252';
-            }
-            metaEl.innerHTML = `${pair} (${tf}) • Suggested Size: <b>$${amt}</b><br><span style="color:#ffca28;font-size:10px;">Manual confirmation required</span>`;
-        }, 2500);
-    };
-
-    // মোবাইল ও পিসি ড্র্যাগ সাপোর্ট
+    // মোবাইল টাচ ও মাউস ড্র্যাগ সাপোর্ট
     let isDrag = false, offX = 0, offY = 0;
     const startDrag = (x, y) => { isDrag = true; offX = x - panel.offsetLeft; offY = y - panel.offsetTop; };
     const moveDrag = (x, y) => { if (!isDrag) return; panel.style.left = (x - offX) + 'px'; panel.style.top = (y - offY) + 'px'; panel.style.right = 'auto'; };
