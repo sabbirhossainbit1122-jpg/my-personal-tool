@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>5S Candle & Value Pointer</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            margin: 0;
+            padding: 15px;
+            background: #06090c;
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .panel {
+            width: 100%;
+            max-width: 330px;
+            background: linear-gradient(145deg, #0b0f14, #141c24);
+            border: 1px solid #00e676;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 230, 118, 0.15);
+            overflow: hidden;
+        }
+        .header {
+            background: #040608;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1f2933;
+        }
+        .body { padding: 14px; font-size: 13px; }
+        .box {
+            background: #05080b;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #1e2832;
+            margin-bottom: 12px;
+        }
+        select, input {
+            width: 100%;
+            padding: 9px 10px;
+            background: #1c2530;
+            color: #fff;
+            border: 1px solid #37474f;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            outline: none;
+        }
+        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+        button {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <div class="header">
+        <div style="display:flex; align-items:center; gap:7px;">
+            <span style="height:9px; width:9px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:13px; color:#00e676;">5S CANDLE & VALUE POINTER</span>
+        </div>
+        <span id="t-5s" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:14px;">00:05</span>
+    </div>
+
+    <div class="body">
+        <div style="margin-bottom: 10px;">
+            <select id="asset-sel">
+                <option value="1.08500">EUR/USD (OTC)</option>
+                <option value="1.26400">GBP/USD (OTC)</option>
+                <option value="2625.50">GOLD / XAUUSD</option>
+                <option value="94200.0">BTC/USD</option>
+            </select>
+        </div>
+
+        <div class="box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div>
+                    <div style="font-size:10px; color:#90a4ae;">LIVE PRICE</div>
+                    <div id="l-prc" style="font-size:22px; font-weight:bold; font-family:monospace; color:#00e676;">1.08500</div>
+                </div>
+                <div style="width:70px; height:60px; background:#0b0f14; border:1px solid #1e2832; border-radius:8px; position:relative; display:flex; justify-content:center; align-items:center;">
+                    <div id="c-wk" style="position:absolute; width:2px; height:40px; background:#00e676;"></div>
+                    <div id="c-bd" style="position:absolute; width:18px; height:16px; background:#00e676; border-radius:2px; transition:all 0.3s ease;"></div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:5px; font-weight:bold;">
+                <span style="color:#ff5252;">▼ DOWN</span>
+                <span id="p-st" style="color:#ffca28;">NORMAL FLOW</span>
+                <span style="color:#00e676;">UP ▲</span>
+            </div>
+            <div style="position:relative; width:100%; height:12px; background:linear-gradient(90deg, #ff5252 0%, #37474f 50%, #00e676 100%); border-radius:6px;">
+                <div style="position:absolute; left:50%; top:-2px; bottom:-2px; width:2px; background:#fff; opacity:0.6;"></div>
+                <div id="v-ptr" style="position:absolute; left:50%; top:-4px; width:7px; height:20px; background:#fff; border:1px solid #000; border-radius:3px; transform:translateX(-50%); transition:left 0.3s ease; box-shadow:0 0 8px #fff;"></div>
+            </div>
+        </div>
+
+        <div class="box" style="margin-bottom:0;">
+            <label style="display:block; color:#b0bec5; font-size:11px; margin-bottom:5px;">Point Value (পয়েন্ট লিখুন):</label>
+            <input id="pt-in" type="number" value="30" min="1" max="100" placeholder="Enter points (1-100)">
+            <div class="btn-row">
+                <button id="b-up" style="background:#00c853; color:#000;">▲ UP</button>
+                <button id="b-dn" style="background:#ff5252; color:#fff;">▼ DOWN</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let bp = 1.08500, cp = bp, ot = 0, od = 0, op = 0;
+
+    document.getElementById('b-up').onclick = () => {
+        op = Math.min(100, Math.max(1, parseFloat(document.getElementById('pt-in').value) || 25));
+        od = 1;
+        ot = 5;
+    };
+
+    document.getElementById('b-dn').onclick = () => {
+        op = Math.min(100, Math.max(1, parseFloat(document.getElementById('pt-in').value) || 25));
+        od = -1;
+        ot = 5;
+    };
+
+    document.getElementById('asset-sel').onchange = function() {
+        bp = parseFloat(this.value);
+        cp = bp;
+        ot = 0;
+        od = 0;
+    };
+
+    setInterval(() => {
+        const pe = document.getElementById('l-prc');
+        const cb = document.getElementById('c-bd');
+        const cw = document.getElementById('c-wk');
+        const vp = document.getElementById('v-ptr');
+        const ps = document.getElementById('p-st');
+        const tm = document.getElementById('t-5s');
+
+        const rem = 5 - (new Date().getSeconds() % 5);
+        tm.innerText = '00:0' + rem;
+        tm.style.color = rem === 1 ? '#ff5252' : '#ffca28';
+
+        const dec = bp < 10 ? 5 : (bp < 5000 ? 2 : 1);
+        const su = bp * 0.00005;
+
+        let pp = 50, ch = 16, up = true;
+
+        if (ot > 0) {
+            ot--;
+            cp = bp + (od * (op / 20) * su * 4);
+            up = od === 1;
+            const off = Math.min(46, (op / 100) * 46);
+            pp = up ? 50 + off : 50 - off;
+            ch = Math.min(48, Math.max(14, (op / 100) * 48));
+            ps.innerText = (up ? '▲ +' : '▼ -') + op + ' PTS (' + (ot + 1) + 's)';
+            ps.style.color = up ? '#00e676' : '#ff5252';
+            if (ot === 0) od = 0;
+        } else {
+            const rw = (Math.random() - 0.5) * 2;
+            cp = bp + (rw * su);
+            up = cp >= bp;
+            pp = 50 + (rw * 20);
+            ch = 12 + Math.abs(rw * 16);
+            ps.innerText = 'NORMAL FLOW';
+            ps.style.color = '#ffca28';
+        }
+
+        const col = up ? '#00e676' : '#ff5252';
+        pe.innerText = cp.toFixed(dec);
+        pe.style.color = col;
+        cb.style.background = col;
+        cb.style.height = ch + 'px';
+        cb.style.transform = up ? 'translateY(-5px)' : 'translateY(5px)';
+        cw.style.background = col;
+        cw.style.height = (ch + 14) + 'px';
+        vp.style.left = pp + '%';
+    }, 1000);
+</script>
+
+</body>
+</html>
