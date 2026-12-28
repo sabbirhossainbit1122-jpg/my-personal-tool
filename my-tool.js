@@ -2,17 +2,16 @@
     const existing = document.getElementById('flux-personal-panel');
     if (existing) { existing.remove(); return; }
 
-    // মেইন প্যানেল ডিজাইন
     const panel = document.createElement('div');
     panel.id = 'flux-personal-panel';
     panel.style.cssText = `
         position: fixed;
         top: 60px;
         right: 15px;
-        width: 265px;
+        width: 275px;
         background: linear-gradient(145deg, #0f141a, #18202a);
         color: #ffffff;
-        border: 1px solid #00e676;
+        border: 1px solid #29b6f6;
         border-radius: 12px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.85);
         z-index: 999999;
@@ -21,7 +20,6 @@
         touch-action: none;
     `;
 
-    // হেডার
     const header = document.createElement('div');
     header.style.cssText = `
         background: #0a0e12;
@@ -34,8 +32,8 @@
     `;
     header.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px;">
-            <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:13px; letter-spacing:0.5px; color:#00e676;">PRO OVERLAY v2.0</span>
+            <span style="height:8px; width:8px; background:#29b6f6; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:13px; color:#29b6f6;">PRO TRADE ASSISTANT</span>
         </div>
     `;
 
@@ -45,7 +43,6 @@
     closeBtn.onclick = () => { clearInterval(timerInterval); panel.remove(); };
     header.appendChild(closeBtn);
 
-    // বডি ও কন্ট্রোলস
     const body = document.createElement('div');
     body.style.cssText = 'padding: 14px; font-size: 12px;';
     body.innerHTML = `
@@ -54,38 +51,47 @@
             <span id="candle-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:13px;">00:00</span>
         </div>
 
-        <label style="display:block; color:#b0bec5; margin-bottom:4px;">Select Market Pair:</label>
-        <select id="pair-select" style="width:100%; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:10px; outline:none;">
-            <option value="EUR/USD">EUR/USD (Live)</option>
-            <option value="GBP/USD">GBP/USD (Live)</option>
-            <option value="USD/JPY">USD/JPY (Live)</option>
-            <option value="AUD/CAD">AUD/CAD (OTC)</option>
-            <option value="EUR/JPY">EUR/JPY (OTC)</option>
-            <option value="GOLD/USD">XAU/USD (Gold)</option>
-        </select>
+        <div style="margin-bottom:10px;">
+            <label style="display:block; color:#b0bec5; margin-bottom:4px;">Market Direction (Trend):</label>
+            <select id="trend-select" style="width:100%; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
+                <option value="none">-- Select Trend --</option>
+                <option value="up">Strong Uptrend (Higher Highs)</option>
+                <option value="down">Strong Downtrend (Lower Lows)</option>
+                <option value="side">Sideways / Ranging (Avoid)</option>
+            </select>
+        </div>
 
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <div style="background:#0a0e12; padding:8px 10px; border-radius:6px; border:1px solid #1e2832; margin-bottom:10px;">
+            <div style="color:#90a4ae; margin-bottom:6px; font-weight:bold;">Confirmations:</div>
+            <label style="display:flex; align-items:center; gap:6px; margin-bottom:5px; cursor:pointer;">
+                <input type="checkbox" id="chk-sr"> Key Support / Resistance Level
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; margin-bottom:5px; cursor:pointer;">
+                <input type="checkbox" id="chk-candle"> Strong Rejection / Engulfing Candle
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="chk-vol"> Clean Momentum (No Big Wicks)
+            </label>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
             <div style="flex:1;">
-                <label style="display:block; color:#b0bec5; margin-bottom:4px;">Timeframe:</label>
-                <select id="tf-select" style="width:100%; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
-                    <option value="1M">1 Minute</option>
-                    <option value="5M">5 Minutes</option>
-                    <option value="15M">15 Minutes</option>
-                </select>
+                <label style="display:block; color:#b0bec5; margin-bottom:3px;">Balance ($):</label>
+                <input id="bal-input" type="number" value="100" style="width:100%; box-sizing:border-box; padding:6px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
             </div>
             <div style="flex:1;">
-                <label style="display:block; color:#b0bec5; margin-bottom:4px;">Risk ($):</label>
-                <input id="risk-input" type="number" value="10" style="width:100%; box-sizing:border-box; padding:7px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
+                <label style="display:block; color:#b0bec5; margin-bottom:3px;">Risk (%):</label>
+                <input id="risk-pct" type="number" value="2" style="width:100%; box-sizing:border-box; padding:6px; background:#1e2732; color:#fff; border:1px solid #37474f; border-radius:6px; outline:none;">
             </div>
         </div>
 
-        <button id="analyze-btn" style="width:100%; padding:10px; background:linear-gradient(90deg, #00c853, #00e676); color:#000; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer; letter-spacing:0.5px;">
-            ⚡ ANALYZE SETUP
+        <button id="eval-btn" style="width:100%; padding:9px; background:#29b6f6; color:#000; border:none; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;">
+            CHECK SETUP QUALITY
         </button>
 
-        <div id="result-box" style="margin-top:12px; padding:10px; background:#0a0e12; border-radius:8px; border:1px dashed #37474f; text-align:center; display:none;">
-            <div id="signal-dir" style="font-size:16px; font-weight:bold; margin-bottom:4px;"></div>
-            <div id="signal-meta" style="font-size:11px; color:#90a4ae;"></div>
+        <div id="result-box" style="margin-top:10px; padding:9px; background:#0a0e12; border-radius:8px; border:1px solid #37474f; text-align:center; display:none;">
+            <div id="setup-verdict" style="font-size:14px; font-weight:bold; margin-bottom:3px;"></div>
+            <div id="setup-meta" style="font-size:11px; color:#b0bec5;"></div>
         </div>
     `;
 
@@ -93,7 +99,6 @@
     panel.appendChild(body);
     document.body.appendChild(panel);
 
-    // রিয়েল-টাইম ক্যান্ডেল কাউন্টডাউন টাইমার (১ মিনিট ক্যান্ডেল অনুযায়ী)
     const timerInterval = setInterval(() => {
         const now = new Date();
         const secLeft = 60 - now.getSeconds();
@@ -105,45 +110,48 @@
         }
     }, 1000);
 
-    // অ্যানালাইসিস ও রিস্ক হিসাব ফাংশন
-    document.getElementById('analyze-btn').onclick = function() {
-        const btn = this;
+    document.getElementById('eval-btn').onclick = function() {
+        const trend = document.getElementById('trend-select').value;
+        const sr = document.getElementById('chk-sr').checked;
+        const candle = document.getElementById('chk-candle').checked;
+        const vol = document.getElementById('chk-vol').checked;
+        const bal = parseFloat(document.getElementById('bal-input').value) || 100;
+        const riskPct = parseFloat(document.getElementById('risk-pct').value) || 2;
+
         const resBox = document.getElementById('result-box');
-        const dirEl = document.getElementById('signal-dir');
-        const metaEl = document.getElementById('signal-meta');
-        const pair = document.getElementById('pair-select').value;
-        const tf = document.getElementById('tf-select').value;
-        const risk = parseFloat(document.getElementById('risk-input').value) || 10;
+        const verdictEl = document.getElementById('setup-verdict');
+        const metaEl = document.getElementById('setup-meta');
 
-        btn.innerText = '⏳ SCANNING CHART...';
-        btn.disabled = true;
-        resBox.style.display = 'none';
+        resBox.style.display = 'block';
+        const tradeAmount = ((bal * riskPct) / 100).toFixed(2);
+        const score = (sr ? 1 : 0) + (candle ? 1 : 0) + (vol ? 1 : 0);
 
-        setTimeout(() => {
-            btn.innerText = '⚡ ANALYZE SETUP';
-            btn.disabled = false;
-            resBox.style.display = 'block';
+        if (trend === 'none' || trend === 'side') {
+            verdictEl.innerText = '⛔ NO TRADE ZONE';
+            verdictEl.style.color = '#ff5252';
+            resBox.style.borderColor = '#ff5252';
+            metaEl.innerText = 'Wait for a clear market trend first.';
+            return;
+        }
 
-            // সময় ও মার্কেট মুভমেন্ট সিমুলেশন লজিক
-            const now = new Date();
-            const isBullish = (now.getSeconds() + pair.length) % 2 === 0;
-            const nextMartingale = (risk * 2.2).toFixed(2);
-
-            if (isBullish) {
-                dirEl.innerHTML = '▲ CALL / BUY ZONE';
-                dirEl.style.color = '#00e676';
-                resBox.style.borderColor = '#00e676';
-            } else {
-                dirEl.innerHTML = '▼ PUT / SELL ZONE';
-                dirEl.style.color = '#ff5252';
-                resBox.style.borderColor = '#ff5252';
-            }
-
-            metaEl.innerHTML = `${pair} (${tf}) • Next Step: <b style="color:#fff;">$${nextMartingale}</b>`;
-        }, 1200);
+        if (score === 3) {
+            verdictEl.innerHTML = trend === 'up' ? '✅ HIGH-PROBABILITY BUY' : '✅ HIGH-PROBABILITY SELL';
+            verdictEl.style.color = '#00e676';
+            resBox.style.borderColor = '#00e676';
+            metaEl.innerHTML = `3/3 Rules Met • Safe Trade Size: <b style="color:#fff;">$${tradeAmount}</b>`;
+        } else if (score === 2) {
+            verdictEl.innerText = '⚠️ MODERATE SETUP (2/3)';
+            verdictEl.style.color = '#ffca28';
+            resBox.style.borderColor = '#ffca28';
+            metaEl.innerHTML = `Missing 1 confirmation • Max Size: <b style="color:#fff;">$${tradeAmount}</b>`;
+        } else {
+            verdictEl.innerText = '❌ WEAK SETUP - SKIP';
+            verdictEl.style.color = '#ff5252';
+            resBox.style.borderColor = '#ff5252';
+            metaEl.innerText = 'Not enough technical confirmations.';
+        }
     };
 
-    // মোবাইল ও পিসি ড্র্যাগ (Drag) সাপোর্ট
     let isDrag = false, offX = 0, offY = 0;
     const startDrag = (x, y) => { isDrag = true; offX = x - panel.offsetLeft; offY = y - panel.offsetTop; };
     const moveDrag = (x, y) => { if (!isDrag) return; panel.style.left = (x - offX) + 'px'; panel.style.top = (y - offY) + 'px'; panel.style.right = 'auto'; };
