@@ -2,7 +2,6 @@
     const existing = document.getElementById('live-data-panel');
     if (existing) { existing.remove(); return; }
 
-    // মেইন প্যানেল
     const panel = document.createElement('div');
     panel.id = 'live-data-panel';
     panel.style.cssText = `
@@ -21,7 +20,6 @@
         touch-action: none;
     `;
 
-    // হেডার
     const header = document.createElement('div');
     header.style.cssText = `
         background: #070a0d;
@@ -35,7 +33,7 @@
     header.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px;">
             <span id="live-dot" style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:12px; color:#00e676;">LIVE MARKET DATA ENGINE</span>
+            <span style="font-weight:bold; font-size:12px; color:#00e676;">LIVE MARKET ENGINE v2</span>
         </div>
     `;
 
@@ -49,7 +47,6 @@
     };
     header.appendChild(closeBtn);
 
-    // বডি
     const body = document.createElement('div');
     body.style.cssText = 'padding: 14px; font-size: 12px;';
     body.innerHTML = `
@@ -58,26 +55,25 @@
             <span id="candle-timer" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:13px;">00:00</span>
         </div>
 
-        <label style="display:block; color:#b0bec5; margin-bottom:4px;">Select Live Feed Asset:</label>
+        <label style="display:block; color:#b0bec5; margin-bottom:4px;">Select Live Asset:</label>
         <select id="asset-select" style="width:100%; padding:7px; background:#1c2530; color:#fff; border:1px solid #37474f; border-radius:6px; margin-bottom:10px; outline:none;">
-            <option value="EURUSDT">EUR/USD (Live Feed)</option>
-            <option value="GBPUSDT">GBP/USD (Live Feed)</option>
-            <option value="PAXGUSDT">GOLD / XAUUSD (Live Feed)</option>
-            <option value="BTCUSDT">BTC/USD (Live Feed)</option>
+            <option value="EURUSDT">EUR/USD (Live)</option>
+            <option value="GBPUSDT">GBP/USD (Live)</option>
+            <option value="PAXGUSDT">GOLD / XAUUSD (Live)</option>
+            <option value="BTCUSDT">BTC/USD (Live)</option>
+            <option value="ETHUSDT">ETH/USD (Live)</option>
         </select>
 
-        <!-- লাইভ প্রাইস ডিসপ্লে বক্স -->
         <div style="background:#070a0d; padding:10px; border-radius:8px; border:1px solid #263238; margin-bottom:10px; text-align:center;">
-            <div style="font-size:10px; color:#90a4ae; margin-bottom:2px;">REAL-TIME MARKET PRICE</div>
-            <div id="live-price" style="font-size:18px; font-weight:bold; font-family:monospace; color:#fff;">Loading...</div>
-            <div id="price-change" style="font-size:11px; margin-top:2px; color:#90a4ae;">Connecting to live feed...</div>
+            <div style="font-size:10px; color:#90a4ae; margin-bottom:2px;">REAL-TIME PRICE</div>
+            <div id="live-price" style="font-size:18px; font-weight:bold; font-family:monospace; color:#fff;">Connecting...</div>
+            <div id="price-change" style="font-size:11px; margin-top:2px; color:#90a4ae;">Fetching market data...</div>
         </div>
 
-        <!-- রিয়েল-টাইম ক্যালকুলেশন আউটপুট -->
         <div id="signal-box" style="padding:10px; background:#0a0e12; border-radius:8px; border:1px solid #37474f; text-align:center;">
-            <div style="font-size:10px; color:#90a4ae; margin-bottom:3px;">LIVE MOMENTUM & RSI (14)</div>
-            <div id="signal-status" style="font-size:14px; font-weight:bold; color:#ffca28;">COLLECTING TICKS...</div>
-            <div id="rsi-value" style="font-size:11px; color:#b0bec5; margin-top:3px;">Need 5 live ticks to calculate</div>
+            <div style="font-size:10px; color:#90a4ae; margin-bottom:3px;">LIVE RSI & MOMENTUM</div>
+            <div id="signal-status" style="font-size:13px; font-weight:bold; color:#ffca28;">WAITING FOR DATA...</div>
+            <div id="rsi-value" style="font-size:11px; color:#b0bec5; margin-top:3px;">0 / 5 ticks collected</div>
         </div>
     `;
 
@@ -88,39 +84,42 @@
     let priceHistory = [];
     let currentSymbol = 'EURUSDT';
 
-    // আসল লাইভ মার্কেট ডেটা ফেচ করার ফাংশন (Binance Public API - No Key Required)
+    // সঠিক Binance Public API এন্ডপয়েন্ট
     async function fetchLivePrice() {
+        const priceEl = document.getElementById('live-price');
+        const changeEl = document.getElementById('price-change');
+        const statusEl = document.getElementById('signal-status');
+        const rsiEl = document.getElementById('rsi-value');
+        const boxEl = document.getElementById('signal-box');
+
+        if (!priceEl) return;
+
         try {
-            const res = await fetch(`https://binance.com{currentSymbol}`);
+            const apiUrl = 'https://binance.com' + currentSymbol;
+            const res = await fetch(apiUrl);
+            
+            if (!res.ok) throw new Error('API Error');
             const data = await res.json();
             const price = parseFloat(data.price);
-            
-            const priceEl = document.getElementById('live-price');
-            const changeEl = document.getElementById('price-change');
-            const statusEl = document.getElementById('signal-status');
-            const rsiEl = document.getElementById('rsi-value');
-            const boxEl = document.getElementById('signal-box');
 
-            if (!priceEl) return;
-
-            // প্রাইস ফরম্যাটিং
-            const decimals = currentSymbol.includes('EUR') || currentSymbol.includes('GBP') ? 5 : 2;
+            const decimals = (currentSymbol.includes('EUR') || currentSymbol.includes('GBP')) ? 5 : 2;
             const prevPrice = priceHistory.length > 0 ? priceHistory[priceHistory.length - 1] : price;
-            
+
             priceEl.innerText = price.toFixed(decimals);
-            
+
             if (price > prevPrice) {
                 priceEl.style.color = '#00e676';
-                changeEl.innerHTML = `<span style="color:#00e676;">▲ +${(price - prevPrice).toFixed(decimals)} (Tick Up)</span>`;
+                changeEl.innerHTML = `<span style="color:#00e676;">▲ +${(price - prevPrice).toFixed(decimals)}</span>`;
             } else if (price < prevPrice) {
                 priceEl.style.color = '#ff5252';
-                changeEl.innerHTML = `<span style="color:#ff5252;">▼ ${(price - prevPrice).toFixed(decimals)} (Tick Down)</span>`;
+                changeEl.innerHTML = `<span style="color:#ff5252;">▼ ${(price - prevPrice).toFixed(decimals)}</span>`;
+            } else {
+                changeEl.innerHTML = `<span style="color:#90a4ae;">● No change</span>`;
             }
 
             priceHistory.push(price);
             if (priceHistory.length > 15) priceHistory.shift();
 
-            // আসল প্রাইস ডেটা থেকে RSI এবং Momentum হিসাব
             if (priceHistory.length >= 5) {
                 let gains = 0, losses = 0;
                 for (let i = 1; i < priceHistory.length; i++) {
@@ -131,7 +130,7 @@
                 let rs = losses === 0 ? 100 : gains / losses;
                 let rsi = 100 - (100 / (1 + rs));
 
-                rsiEl.innerText = `Live Micro-RSI: ${rsi.toFixed(1)} | Ticks: ${priceHistory.length}`;
+                rsiEl.innerText = `Live RSI: ${rsi.toFixed(1)} (${priceHistory.length} ticks)`;
 
                 if (rsi >= 70) {
                     statusEl.innerText = '▼ OVERBOUGHT (SELL ZONE)';
@@ -142,31 +141,33 @@
                     statusEl.style.color = '#00e676';
                     boxEl.style.borderColor = '#00e676';
                 } else {
-                    statusEl.innerText = '⚖️ NEUTRAL / WAITING';
+                    statusEl.innerText = '⚖️ NEUTRAL / SIDEWAYS';
                     statusEl.style.color = '#ffca28';
                     boxEl.style.borderColor = '#37474f';
                 }
+            } else {
+                rsiEl.innerText = `${priceHistory.length} / 5 ticks collected...`;
             }
         } catch (err) {
-            const changeEl = document.getElementById('price-change');
-            if (changeEl) changeEl.innerText = '⚠️ Feed blocked by site security (CSP)';
+            priceEl.innerText = 'Blocked';
+            priceEl.style.color = '#ff5252';
+            changeEl.innerHTML = '<span style="color:#ffca28;">এই পেজের সিকিউরিটি বাইরের ডেটা ব্লক করেছে</span>';
+            statusEl.innerText = 'OPEN IN NEW TAB';
+            rsiEl.innerText = 'Google বা সাধারণ ট্যাবে ওপেন করুন';
         }
     }
 
-    // পেয়ার পরিবর্তন করলে ডেটা রিসেট হবে
     document.getElementById('asset-select').onchange = function() {
         currentSymbol = this.value;
         priceHistory = [];
         document.getElementById('live-price').innerText = 'Loading...';
-        document.getElementById('signal-status').innerText = 'COLLECTING TICKS...';
+        document.getElementById('signal-status').innerText = 'WAITING FOR DATA...';
         fetchLivePrice();
     };
 
-    // প্রতি ২ সেকেন্ডে আসল মার্কেট প্রাইস আপডেট হবে
     fetchLivePrice();
     const dataInterval = setInterval(fetchLivePrice, 2000);
 
-    // ক্যান্ডেল টাইমার
     const timerInterval = setInterval(() => {
         const now = new Date();
         const secLeft = 60 - now.getSeconds();
@@ -178,7 +179,6 @@
         }
     }, 1000);
 
-    // মোবাইল ও পিসি ড্র্যাগ সাপোর্ট
     let isDrag = false, offX = 0, offY = 0;
     const startDrag = (x, y) => { isDrag = true; offX = x - panel.offsetLeft; offY = y - panel.offsetTop; };
     const moveDrag = (x, y) => { if (!isDrag) return; panel.style.left = (x - offX) + 'px'; panel.style.top = (y - offY) + 'px'; panel.style.right = 'auto'; };
