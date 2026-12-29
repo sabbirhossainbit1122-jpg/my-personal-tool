@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>M1 Real Forex Signal</title>
+    <title>M1 Real Forex Engine</title>
     <style>
         * { box-sizing: border-box; user-select: none; }
         body {
@@ -19,7 +19,7 @@
         }
         .panel {
             width: 100%;
-            max-width: 320px;
+            max-width: 330px;
             background: #0b0f14;
             border: 1px solid #00e676;
             border-radius: 12px;
@@ -34,7 +34,7 @@
             align-items: center;
             border-bottom: 1px solid #1f2933;
         }
-        .body { padding: 11px; font-size: 12px; }
+        .body { padding: 10px; font-size: 12px; }
         .row { display: flex; gap: 6px; margin-bottom: 8px; }
         select {
             flex: 1;
@@ -57,27 +57,15 @@
             font-size: 13px;
             color: #ffca28;
         }
-        .price-card {
+        .widget-wrap {
             background: #05080b;
-            padding: 8px 10px;
             border-radius: 8px;
             border: 1px solid #1e2832;
+            overflow: hidden;
             margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
         }
-        .ind-row { display: flex; gap: 5px; margin-bottom: 8px; }
-        .ind-box {
-            flex: 1;
-            background: #05080b;
-            padding: 6px;
-            border-radius: 6px;
-            border: 1px solid #1e2832;
-            text-align: center;
-        }
-        .sig-box {
-            padding: 10px;
+        .entry-bar {
+            padding: 9px;
             background: #070b0f;
             border-radius: 8px;
             border: 1px solid #37474f;
@@ -90,223 +78,108 @@
 <div class="panel">
     <div class="header">
         <div style="display:flex; align-items:center; gap:6px;">
-            <span id="status-dot" style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:12px; color:#00e676;">REAL-TIME FOREX M1</span>
+            <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:12px; color:#00e676;">TRADINGVIEW M1 LIVE</span>
         </div>
-        <span id="feed-status" style="font-size:10px; color:#00e676;">SYNCING</span>
+        <span style="font-size:10px; color:#00e676;">DIRECT FEED</span>
     </div>
 
     <div class="body">
         <div class="row">
             <select id="pair-sel">
-                <option value="EURUSD=X">EUR/USD</option>
-                <option value="GBPUSD=X">GBP/USD</option>
-                <option value="USDJPY=X">USD/JPY</option>
-                <option value="AUDUSD=X">AUD/USD</option>
-                <option value="USDCAD=X">USD/CAD</option>
-                <option value="EURJPY=X">EUR/JPY</option>
-                <option value="GBPJPY=X">GBP/JPY</option>
-                <option value="NZDUSD=X">NZD/USD</option>
+                <option value="FX:EURUSD">EUR/USD</option>
+                <option value="FX:GBPUSD">GBP/USD</option>
+                <option value="FX:USDJPY">USD/JPY</option>
+                <option value="FX:AUDUSD">AUD/USD</option>
+                <option value="FX:USDCAD">USD/CAD</option>
+                <option value="FX:EURJPY">EUR/JPY</option>
+                <option value="FX:GBPJPY">GBP/JPY</option>
+                <option value="FX:NZDUSD">NZD/USD</option>
             </select>
             <div id="m1-timer" class="timer-box">00:59</div>
         </div>
 
-        <div class="price-card">
-            <div>
-                <div style="font-size:9px; color:#90a4ae;">LIVE MARKET PRICE</div>
-                <div id="live-price" style="font-size:19px; font-weight:bold; font-family:monospace; color:#fff;">Fetching...</div>
-            </div>
-            <div style="text-align:right;">
-                <div style="font-size:9px; color:#90a4ae;">ENTRY WINDOW</div>
-                <div id="entry-win" style="font-size:11px; font-weight:bold; color:#ffca28;">WAIT CLOSE</div>
-            </div>
-        </div>
+        <!-- ১. TradingView অফিসিয়াল লাইভ প্রাইস ব্যানার -->
+        <div id="tv-price-box" class="widget-wrap" style="height: 82px;"></div>
 
-        <div class="ind-row">
-            <div class="ind-box">
-                <div style="font-size:9px; color:#90a4ae;">RSI (14)</div>
-                <div id="rsi-val" style="font-size:12px; font-weight:bold;">--</div>
-            </div>
-            <div class="ind-box">
-                <div style="font-size:9px; color:#90a4ae;">EMA 9/21</div>
-                <div id="ema-val" style="font-size:12px; font-weight:bold;">--</div>
-            </div>
-            <div class="ind-box">
-                <div style="font-size:9px; color:#90a4ae;">CANDLE</div>
-                <div id="cnd-val" style="font-size:12px; font-weight:bold;">--</div>
-            </div>
-        </div>
+        <!-- ২. TradingView অফিসিয়াল 1-Minute টেকনিক্যাল সিগন্যাল মিটার -->
+        <div id="tv-ta-box" class="widget-wrap" style="height: 225px;"></div>
 
-        <div id="sig-box" class="sig-box">
-            <div style="font-size:9px; color:#90a4ae; margin-bottom:3px;">REAL CANDLE M1 SIGNAL</div>
-            <div id="sig-text" style="font-size:15px; font-weight:bold; color:#ffca28;">LOADING LIVE FEED...</div>
-            <div id="sig-sub" style="font-size:10px; color:#b0bec5; margin-top:3px;">Connecting to real forex chart</div>
+        <!-- ৩. এন্ট্রি টাইম গাইড -->
+        <div id="entry-box" class="entry-bar">
+            <div id="entry-status" style="font-size:12px; font-weight:bold; color:#ffca28;">⏳ WAIT FOR CANDLE CLOSE</div>
+            <div style="font-size:10px; color:#90a4ae; margin-top:2px;">Follow STRONG BUY / STRONG SELL at 00:05</div>
         </div>
     </div>
 </div>
 
 <script>
-    var currentSymbol = 'EURUSD=X';
+    function loadTradingViewWidgets(symbol) {
+        // লাইভ প্রাইস উইজেট লোড
+        var priceBox = document.getElementById('tv-price-box');
+        priceBox.innerHTML = '';
+        var s1 = document.createElement('script');
+        s1.type = 'text/javascript';
+        s1.src = 'https://tradingview.com';
+        s1.async = true;
+        s1.innerHTML = JSON.stringify({
+            "symbol": symbol,
+            "width": "100%",
+            "isTransparent": true,
+            "colorTheme": "dark",
+            "locale": "en"
+        });
+        priceBox.appendChild(s1);
 
-    function calcEMA(prices, period) {
-        var k = 2 / (period + 1);
-        var ema = prices[0];
-        for (var i = 1; i < prices.length; i++) {
-            ema = prices[i] * k + ema * (1 - k);
-        }
-        return ema;
+        // ১-মিনিট (1m) টেকনিক্যাল অ্যানালাইসিস ও সিগন্যাল মিটার লোড
+        var taBox = document.getElementById('tv-ta-box');
+        taBox.innerHTML = '';
+        var s2 = document.createElement('script');
+        s2.type = 'text/javascript';
+        s2.src = 'https://tradingview.com';
+        s2.async = true;
+        s2.innerHTML = JSON.stringify({
+            "interval": "1m",
+            "width": "100%",
+            "isTransparent": true,
+            "height": "225",
+            "symbol": symbol,
+            "showIntervalTabs": false,
+            "displayMode": "single",
+            "locale": "en",
+            "colorTheme": "dark"
+        });
+        taBox.appendChild(s2);
     }
 
-    function calcRSI(prices, period) {
-        if (prices.length <= period) return 50;
-        var gains = 0, losses = 0;
-        for (var i = 1; i <= period; i++) {
-            var d = prices[i] - prices[i - 1];
-            if (d >= 0) gains += d; else losses -= d;
-        }
-        var avgG = gains / period, avgL = losses / period;
-        for (var i = period + 1; i < prices.length; i++) {
-            var d = prices[i] - prices[i - 1];
-            avgG = ((avgG * (period - 1)) + (d >= 0 ? d : 0)) / period;
-            avgL = ((avgL * (period - 1)) + (d < 0 ? -d : 0)) / period;
-        }
-        if (avgL === 0) return 100;
-        return 100 - (100 / (1 + (avgG / avgL)));
-    }
+    // প্রথমবার ডিফল্ট EUR/USD লোড
+    loadTradingViewWidgets('FX:EURUSD');
 
-    async function fetchRealForex() {
-        var priceEl = document.getElementById('live-price');
-        var statusEl = document.getElementById('feed-status');
-        var dotEl = document.getElementById('status-dot');
-        var rsiEl = document.getElementById('rsi-val');
-        var emaEl = document.getElementById('ema-val');
-        var cndEl = document.getElementById('cnd-val');
-        var sigText = document.getElementById('sig-text');
-        var sigSub = document.getElementById('sig-sub');
-        var sigBox = document.getElementById('sig-box');
-
-        var targetUrl = 'https://yahoo.com' + currentSymbol + '?interval=1m&range=1d&_t=' + Date.now();
-        var proxies = [
-            'https://allorigins.win' + encodeURIComponent(targetUrl),
-            'https://corsproxy.io?' + encodeURIComponent(targetUrl)
-        ];
-
-        var json = null;
-        for (var p = 0; p < proxies.length; p++) {
-            try {
-                var res = await fetch(proxies[p]);
-                if (res.ok) {
-                    json = await res.json();
-                    if (json && json.chart && json.chart.result) break;
-                }
-            } catch (err) {}
-        }
-
-        if (!json || !json.chart || !json.chart.result) {
-            statusEl.innerText = 'RETRYING';
-            statusEl.style.color = '#ffca28';
-            return;
-        }
-
-        var result = json.chart.result[0];
-        var meta = result.meta;
-        var quote = result.indicators.quote[0];
-
-        var closes = [], opens = [];
-        for (var i = 0; i < quote.close.length; i++) {
-            if (quote.close[i] !== null && quote.open[i] !== null) {
-                closes.push(quote.close[i]);
-                opens.push(quote.open[i]);
-            }
-        }
-
-        if (closes.length < 25) {
-            sigText.innerText = 'MARKET CLOSED';
-            sigSub.innerText = 'Real Forex is closed right now';
-            return;
-        }
-
-        closes = closes.slice(-60);
-        opens = opens.slice(-60);
-
-        // রিয়েল-টাইম লাইভ মার্কেট প্রাইস (regularMarketPrice)
-        var livePrice = meta.regularMarketPrice || closes[closes.length - 1];
-        var lastOpen = opens[opens.length - 1];
-        var dec = currentSymbol.indexOf('JPY') !== -1 ? 3 : 5;
-
-        statusEl.innerText = 'REAL-TIME';
-        statusEl.style.color = '#00e676';
-        dotEl.style.background = '#00e676';
-
-        priceEl.innerText = livePrice.toFixed(dec);
-        var isGreen = livePrice >= lastOpen;
-        priceEl.style.color = isGreen ? '#00e676' : '#ff5252';
-        cndEl.innerText = isGreen ? 'GREEN' : 'RED';
-        cndEl.style.color = isGreen ? '#00e676' : '#ff5252';
-
-        var rsi = calcRSI(closes, 14);
-        var ema9 = calcEMA(closes, 9);
-        var ema21 = calcEMA(closes, 21);
-
-        rsiEl.innerText = rsi.toFixed(1);
-        rsiEl.style.color = rsi >= 70 ? '#ff5252' : (rsi <= 30 ? '#00e676' : '#fff');
-
-        var isUp = ema9 > ema21;
-        emaEl.innerText = isUp ? '▲ UP' : '▼ DOWN';
-        emaEl.style.color = isUp ? '#00e676' : '#ff5252';
-
-        if (rsi <= 30) {
-            sigText.innerText = '▲ CALL ENTRY (1M)';
-            sigText.style.color = '#00e676';
-            sigBox.style.borderColor = '#00e676';
-            sigSub.innerText = 'Real RSI Oversold (<30) • Enter 00:01';
-        } else if (rsi >= 70) {
-            sigText.innerText = '▼ PUT ENTRY (1M)';
-            sigText.style.color = '#ff5252';
-            sigBox.style.borderColor = '#ff5252';
-            sigSub.innerText = 'Real RSI Overbought (>70) • Enter 00:01';
-        } else if (isUp && rsi > 52 && rsi < 68 && isGreen) {
-            sigText.innerText = '▲ CALL ENTRY (1M)';
-            sigText.style.color = '#00e676';
-            sigBox.style.borderColor = '#00e676';
-            sigSub.innerText = 'Real EMA9>21 + Green Candle';
-        } else if (!isUp && rsi < 48 && rsi > 32 && !isGreen) {
-            sigText.innerText = '▼ PUT ENTRY (1M)';
-            sigText.style.color = '#ff5252';
-            sigBox.style.borderColor = '#ff5252';
-            sigSub.innerText = 'Real EMA9<21 + Red Candle';
-        } else {
-            sigText.innerText = '⏸️ WAIT / NO SETUP';
-            sigText.style.color = '#ffca28';
-            sigBox.style.borderColor = '#37474f';
-            sigSub.innerText = 'Real market consolidating — wait';
-        }
-    }
-
+    // পেয়ার পরিবর্তন করলে সাথে সাথে লাইভ প্রাইস ও মিটার বদলাবে
     document.getElementById('pair-sel').onchange = function() {
-        currentSymbol = this.value;
-        document.getElementById('live-price').innerText = 'Fetching...';
-        fetchRealForex();
+        loadTradingViewWidgets(this.value);
     };
 
-    fetchRealForex();
-    setInterval(fetchRealForex, 3000);
-
+    // M1 ক্যান্ডেল কাউন্টডাউন টাইমার
     setInterval(function() {
         var secLeft = 60 - new Date().getSeconds();
         var fmt = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
         var tEl = document.getElementById('m1-timer');
-        var wEl = document.getElementById('entry-win');
+        var eEl = document.getElementById('entry-status');
+        var eBox = document.getElementById('entry-box');
+
         tEl.innerText = fmt;
 
         if (secLeft <= 7) {
             tEl.style.color = '#00e676';
-            wEl.innerText = '⚡ READY NOW';
-            wEl.style.color = '#00e676';
+            eEl.innerText = '⚡ ENTRY WINDOW OPEN NOW!';
+            eEl.style.color = '#00e676';
+            eBox.style.borderColor = '#00e676';
         } else {
             tEl.style.color = '#ffca28';
-            wEl.innerText = 'WAIT CLOSE';
-            wEl.style.color = '#ffca28';
+            eEl.innerText = '⏳ WAIT FOR CANDLE CLOSE';
+            eEl.style.color = '#ffca28';
+            eBox.style.borderColor = '#37474f';
         }
     }, 1000);
 </script>
