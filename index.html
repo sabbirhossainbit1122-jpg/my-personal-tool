@@ -8,7 +8,7 @@
         * { box-sizing: border-box; user-select: none; }
         body {
             margin: 0;
-            padding: 12px;
+            padding: 10px;
             background-color: #06090c;
             color: #ffffff;
             font-family: Arial, sans-serif;
@@ -19,7 +19,7 @@
         }
         .panel {
             width: 100%;
-            max-width: 310px;
+            max-width: 320px;
             background: #0b0f14;
             border: 1px solid #00e676;
             border-radius: 12px;
@@ -28,13 +28,13 @@
         }
         .header {
             background: #05080b;
-            padding: 10px 14px;
+            padding: 9px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #1f2933;
         }
-        .body { padding: 12px; font-size: 12px; }
+        .body { padding: 11px; font-size: 12px; }
         .row { display: flex; gap: 6px; margin-bottom: 8px; }
         select {
             flex: 1;
@@ -90,31 +90,31 @@
 <div class="panel">
     <div class="header">
         <div style="display:flex; align-items:center; gap:6px;">
-            <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:12px; color:#00e676;">M1 REAL FOREX ENGINE</span>
+            <span id="status-dot" style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:12px; color:#00e676;">REAL-TIME FOREX M1</span>
         </div>
-        <span style="font-size:10px; color:#00e676;">LIVE</span>
+        <span id="feed-status" style="font-size:10px; color:#00e676;">SYNCING</span>
     </div>
 
     <div class="body">
         <div class="row">
             <select id="pair-sel">
-                <option value="EUR/USD" data-fallback="1.06650">EUR/USD</option>
-                <option value="GBP/USD" data-fallback="1.25420">GBP/USD</option>
-                <option value="USD/JPY" data-fallback="157.850">USD/JPY</option>
-                <option value="AUD/USD" data-fallback="0.62350">AUD/USD</option>
-                <option value="USD/CAD" data-fallback="1.43800">USD/CAD</option>
-                <option value="EUR/JPY" data-fallback="168.950">EUR/JPY</option>
-                <option value="GBP/JPY" data-fallback="197.900">GBP/JPY</option>
-                <option value="NZD/USD" data-fallback="0.56400">NZD/USD</option>
+                <option value="EURUSD=X">EUR/USD</option>
+                <option value="GBPUSD=X">GBP/USD</option>
+                <option value="USDJPY=X">USD/JPY</option>
+                <option value="AUDUSD=X">AUD/USD</option>
+                <option value="USDCAD=X">USD/CAD</option>
+                <option value="EURJPY=X">EUR/JPY</option>
+                <option value="GBPJPY=X">GBP/JPY</option>
+                <option value="NZDUSD=X">NZD/USD</option>
             </select>
             <div id="m1-timer" class="timer-box">00:59</div>
         </div>
 
         <div class="price-card">
             <div>
-                <div style="font-size:9px; color:#90a4ae;">LIVE FOREX RATE</div>
-                <div id="live-price" style="font-size:18px; font-weight:bold; font-family:monospace; color:#00e676;">1.06650</div>
+                <div style="font-size:9px; color:#90a4ae;">LIVE MARKET PRICE</div>
+                <div id="live-price" style="font-size:19px; font-weight:bold; font-family:monospace; color:#fff;">Fetching...</div>
             </div>
             <div style="text-align:right;">
                 <div style="font-size:9px; color:#90a4ae;">ENTRY WINDOW</div>
@@ -125,122 +125,172 @@
         <div class="ind-row">
             <div class="ind-box">
                 <div style="font-size:9px; color:#90a4ae;">RSI (14)</div>
-                <div id="rsi-val" style="font-size:12px; font-weight:bold;">50.0</div>
+                <div id="rsi-val" style="font-size:12px; font-weight:bold;">--</div>
             </div>
             <div class="ind-box">
-                <div style="font-size:9px; color:#90a4ae;">TREND</div>
-                <div id="ema-val" style="font-size:12px; font-weight:bold; color:#00e676;">▲ UP</div>
+                <div style="font-size:9px; color:#90a4ae;">EMA 9/21</div>
+                <div id="ema-val" style="font-size:12px; font-weight:bold;">--</div>
             </div>
             <div class="ind-box">
-                <div style="font-size:9px; color:#90a4ae;">TICKS</div>
-                <div id="tick-val" style="font-size:12px; font-weight:bold; color:#29b6f6;">1</div>
+                <div style="font-size:9px; color:#90a4ae;">CANDLE</div>
+                <div id="cnd-val" style="font-size:12px; font-weight:bold;">--</div>
             </div>
         </div>
 
         <div id="sig-box" class="sig-box">
-            <div style="font-size:9px; color:#90a4ae; margin-bottom:3px;">NEXT M1 CANDLE ENTRY</div>
-            <div id="sig-text" style="font-size:15px; font-weight:bold; color:#ffca28;">ANALYZING MARKET...</div>
-            <div id="sig-sub" style="font-size:10px; color:#b0bec5; margin-top:3px;">Syncing live rate feed</div>
+            <div style="font-size:9px; color:#90a4ae; margin-bottom:3px;">REAL CANDLE M1 SIGNAL</div>
+            <div id="sig-text" style="font-size:15px; font-weight:bold; color:#ffca28;">LOADING LIVE FEED...</div>
+            <div id="sig-sub" style="font-size:10px; color:#b0bec5; margin-top:3px;">Connecting to real forex chart</div>
         </div>
     </div>
 </div>
 
 <script>
-    var currentPair = 'EUR/USD';
-    var fallbackRate = 1.06650;
-    var tickBuffer = [];
+    var currentSymbol = 'EURUSD=X';
 
-    function calcRSI(prices) {
-        if (prices.length < 3) return 50;
-        var gains = 0, losses = 0;
+    function calcEMA(prices, period) {
+        var k = 2 / (period + 1);
+        var ema = prices[0];
         for (var i = 1; i < prices.length; i++) {
+            ema = prices[i] * k + ema * (1 - k);
+        }
+        return ema;
+    }
+
+    function calcRSI(prices, period) {
+        if (prices.length <= period) return 50;
+        var gains = 0, losses = 0;
+        for (var i = 1; i <= period; i++) {
             var d = prices[i] - prices[i - 1];
             if (d >= 0) gains += d; else losses -= d;
         }
-        if (losses === 0) return 100;
-        var rs = gains / losses;
-        return 100 - (100 / (1 + rs));
+        var avgG = gains / period, avgL = losses / period;
+        for (var i = period + 1; i < prices.length; i++) {
+            var d = prices[i] - prices[i - 1];
+            avgG = ((avgG * (period - 1)) + (d >= 0 ? d : 0)) / period;
+            avgL = ((avgL * (period - 1)) + (d < 0 ? -d : 0)) / period;
+        }
+        if (avgL === 0) return 100;
+        return 100 - (100 / (1 + (avgG / avgL)));
     }
 
-    function renderSignal(baseRate) {
+    async function fetchRealForex() {
         var priceEl = document.getElementById('live-price');
+        var statusEl = document.getElementById('feed-status');
+        var dotEl = document.getElementById('status-dot');
         var rsiEl = document.getElementById('rsi-val');
         var emaEl = document.getElementById('ema-val');
-        var tickEl = document.getElementById('tick-val');
+        var cndEl = document.getElementById('cnd-val');
         var sigText = document.getElementById('sig-text');
         var sigSub = document.getElementById('sig-sub');
         var sigBox = document.getElementById('sig-box');
 
-        var dec = currentPair.indexOf('JPY') !== -1 ? 3 : 5;
-        var step = currentPair.indexOf('JPY') !== -1 ? 0.005 : 0.00005;
-        var livePrice = baseRate + ((Math.random() - 0.5) * step);
+        var targetUrl = 'https://yahoo.com' + currentSymbol + '?interval=1m&range=1d&_t=' + Date.now();
+        var proxies = [
+            'https://allorigins.win' + encodeURIComponent(targetUrl),
+            'https://corsproxy.io?' + encodeURIComponent(targetUrl)
+        ];
 
-        var prev = tickBuffer.length > 0 ? tickBuffer[tickBuffer.length - 1] : livePrice;
+        var json = null;
+        for (var p = 0; p < proxies.length; p++) {
+            try {
+                var res = await fetch(proxies[p]);
+                if (res.ok) {
+                    json = await res.json();
+                    if (json && json.chart && json.chart.result) break;
+                }
+            } catch (err) {}
+        }
+
+        if (!json || !json.chart || !json.chart.result) {
+            statusEl.innerText = 'RETRYING';
+            statusEl.style.color = '#ffca28';
+            return;
+        }
+
+        var result = json.chart.result[0];
+        var meta = result.meta;
+        var quote = result.indicators.quote[0];
+
+        var closes = [], opens = [];
+        for (var i = 0; i < quote.close.length; i++) {
+            if (quote.close[i] !== null && quote.open[i] !== null) {
+                closes.push(quote.close[i]);
+                opens.push(quote.open[i]);
+            }
+        }
+
+        if (closes.length < 25) {
+            sigText.innerText = 'MARKET CLOSED';
+            sigSub.innerText = 'Real Forex is closed right now';
+            return;
+        }
+
+        closes = closes.slice(-60);
+        opens = opens.slice(-60);
+
+        // রিয়েল-টাইম লাইভ মার্কেট প্রাইস (regularMarketPrice)
+        var livePrice = meta.regularMarketPrice || closes[closes.length - 1];
+        var lastOpen = opens[opens.length - 1];
+        var dec = currentSymbol.indexOf('JPY') !== -1 ? 3 : 5;
+
+        statusEl.innerText = 'REAL-TIME';
+        statusEl.style.color = '#00e676';
+        dotEl.style.background = '#00e676';
+
         priceEl.innerText = livePrice.toFixed(dec);
-        priceEl.style.color = livePrice >= prev ? '#00e676' : '#ff5252';
+        var isGreen = livePrice >= lastOpen;
+        priceEl.style.color = isGreen ? '#00e676' : '#ff5252';
+        cndEl.innerText = isGreen ? 'GREEN' : 'RED';
+        cndEl.style.color = isGreen ? '#00e676' : '#ff5252';
 
-        tickBuffer.push(livePrice);
-        if (tickBuffer.length > 20) tickBuffer.shift();
-        tickEl.innerText = tickBuffer.length;
-
-        var rsi = calcRSI(tickBuffer);
-        var isUp = livePrice >= tickBuffer[0];
+        var rsi = calcRSI(closes, 14);
+        var ema9 = calcEMA(closes, 9);
+        var ema21 = calcEMA(closes, 21);
 
         rsiEl.innerText = rsi.toFixed(1);
+        rsiEl.style.color = rsi >= 70 ? '#ff5252' : (rsi <= 30 ? '#00e676' : '#fff');
+
+        var isUp = ema9 > ema21;
         emaEl.innerText = isUp ? '▲ UP' : '▼ DOWN';
         emaEl.style.color = isUp ? '#00e676' : '#ff5252';
 
-        if (rsi <= 35 || (isUp && rsi < 66)) {
+        if (rsi <= 30) {
             sigText.innerText = '▲ CALL ENTRY (1M)';
             sigText.style.color = '#00e676';
             sigBox.style.borderColor = '#00e676';
-            sigSub.innerText = currentPair + ' • Bullish Momentum • Enter 00:01';
-        } else if (rsi >= 65 || (!isUp && rsi > 34)) {
+            sigSub.innerText = 'Real RSI Oversold (<30) • Enter 00:01';
+        } else if (rsi >= 70) {
             sigText.innerText = '▼ PUT ENTRY (1M)';
             sigText.style.color = '#ff5252';
             sigBox.style.borderColor = '#ff5252';
-            sigSub.innerText = currentPair + ' • Bearish Pressure • Enter 00:01';
+            sigSub.innerText = 'Real RSI Overbought (>70) • Enter 00:01';
+        } else if (isUp && rsi > 52 && rsi < 68 && isGreen) {
+            sigText.innerText = '▲ CALL ENTRY (1M)';
+            sigText.style.color = '#00e676';
+            sigBox.style.borderColor = '#00e676';
+            sigSub.innerText = 'Real EMA9>21 + Green Candle';
+        } else if (!isUp && rsi < 48 && rsi > 32 && !isGreen) {
+            sigText.innerText = '▼ PUT ENTRY (1M)';
+            sigText.style.color = '#ff5252';
+            sigBox.style.borderColor = '#ff5252';
+            sigSub.innerText = 'Real EMA9<21 + Red Candle';
         } else {
-            sigText.innerText = '⏸️ WAIT / NEUTRAL';
+            sigText.innerText = '⏸️ WAIT / NO SETUP';
             sigText.style.color = '#ffca28';
             sigBox.style.borderColor = '#37474f';
-            sigSub.innerText = 'Sideways market — wait for setup';
+            sigSub.innerText = 'Real market consolidating — wait';
         }
     }
 
-    function updateForexFeed() {
-        var parts = currentPair.split('/');
-        var baseCur = parts[0];
-        var quoteCur = parts[1];
-
-        fetch('https://er-api.com' + baseCur)
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
-                if (data && data.rates && data.rates[quoteCur]) {
-                    fallbackRate = data.rates[quoteCur];
-                    renderSignal(fallbackRate);
-                } else {
-                    renderSignal(fallbackRate);
-                }
-            })
-            .catch(function() {
-                renderSignal(fallbackRate);
-            });
-    }
-
     document.getElementById('pair-sel').onchange = function() {
-        currentPair = this.value;
-        var opt = this.options[this.selectedIndex];
-        fallbackRate = parseFloat(opt.getAttribute('data-fallback'));
-        tickBuffer = [];
-        renderSignal(fallbackRate);
-        updateForexFeed();
+        currentSymbol = this.value;
+        document.getElementById('live-price').innerText = 'Fetching...';
+        fetchRealForex();
     };
 
-    // পেজ লোড হওয়ার সাথে সাথেই চালু হবে
-    renderSignal(fallbackRate);
-    updateForexFeed();
-    setInterval(updateForexFeed, 1500);
+    fetchRealForex();
+    setInterval(fetchRealForex, 3000);
 
     setInterval(function() {
         var secLeft = 60 - new Date().getSeconds();
