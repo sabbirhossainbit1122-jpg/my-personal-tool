@@ -99,11 +99,11 @@
             <div id="m1-timer" class="timer-box">00:59</div>
         </div>
 
-        <!-- ১. TradingView অফিসিয়াল লাইভ প্রাইস ব্যানার -->
-        <div id="tv-price-box" class="widget-wrap" style="height: 82px;"></div>
+        <!-- ১. TradingView লাইভ প্রাইস ব্যানার -->
+        <div id="tv-price-box" class="widget-wrap" style="height: 85px;"></div>
 
-        <!-- ২. TradingView অফিসিয়াল 1-Minute টেকনিক্যাল সিগন্যাল মিটার -->
-        <div id="tv-ta-box" class="widget-wrap" style="height: 225px;"></div>
+        <!-- ২. TradingView ১-মিনিট টেকনিক্যাল সিগন্যাল মিটার -->
+        <div id="tv-ta-box" class="widget-wrap" style="height: 235px;"></div>
 
         <!-- ৩. এন্ট্রি টাইম গাইড -->
         <div id="entry-box" class="entry-bar">
@@ -115,41 +115,41 @@
 
 <script>
     function loadTradingViewWidgets(symbol) {
-        // লাইভ প্রাইস উইজেট লোড
+        // ১. লাইভ প্রাইস উইজেট লোড (সঠিক TradingView Embed পাথসহ)
         var priceBox = document.getElementById('tv-price-box');
-        priceBox.innerHTML = '';
+        priceBox.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
         var s1 = document.createElement('script');
         s1.type = 'text/javascript';
         s1.src = 'https://tradingview.com';
         s1.async = true;
-        s1.innerHTML = JSON.stringify({
+        s1.text = JSON.stringify({
             "symbol": symbol,
             "width": "100%",
             "isTransparent": true,
             "colorTheme": "dark",
             "locale": "en"
         });
-        priceBox.appendChild(s1);
+        priceBox.querySelector('.tradingview-widget-container').appendChild(s1);
 
-        // ১-মিনিট (1m) টেকনিক্যাল অ্যানালাইসিস ও সিগন্যাল মিটার লোড
+        // ২. ১-মিনিট (1m) টেকনিক্যাল অ্যানালাইসিস ও সিগন্যাল মিটার লোড
         var taBox = document.getElementById('tv-ta-box');
-        taBox.innerHTML = '';
+        taBox.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
         var s2 = document.createElement('script');
         s2.type = 'text/javascript';
         s2.src = 'https://tradingview.com';
         s2.async = true;
-        s2.innerHTML = JSON.stringify({
+        s2.text = JSON.stringify({
             "interval": "1m",
             "width": "100%",
             "isTransparent": true,
-            "height": "225",
+            "height": "235",
             "symbol": symbol,
             "showIntervalTabs": false,
             "displayMode": "single",
             "locale": "en",
             "colorTheme": "dark"
         });
-        taBox.appendChild(s2);
+        taBox.querySelector('.tradingview-widget-container').appendChild(s2);
     }
 
     // প্রথমবার ডিফল্ট EUR/USD লোড
