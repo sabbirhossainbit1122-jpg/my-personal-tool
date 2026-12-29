@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>5S Candle & Value Pointer</title>
+    <title>M1 Real Forex Signal</title>
     <style>
         * { box-sizing: border-box; user-select: none; }
         body {
             margin: 0;
-            padding: 15px;
+            padding: 12px;
             background: #06090c;
             color: #ffffff;
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -19,176 +19,274 @@
         }
         .panel {
             width: 100%;
-            max-width: 330px;
-            background: linear-gradient(145deg, #0b0f14, #141c24);
+            max-width: 310px;
+            background: #0b0f14;
             border: 1px solid #00e676;
-            border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0, 230, 118, 0.15);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 230, 118, 0.15);
             overflow: hidden;
         }
         .header {
-            background: #040608;
-            padding: 12px 16px;
+            background: #05080b;
+            padding: 10px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #1f2933;
         }
-        .body { padding: 14px; font-size: 13px; }
-        .box {
-            background: #05080b;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid #1e2832;
-            margin-bottom: 12px;
-        }
-        select, input {
-            width: 100%;
-            padding: 9px 10px;
+        .body { padding: 12px; font-size: 12px; }
+        .row { display: flex; gap: 6px; margin-bottom: 8px; }
+        select {
+            flex: 1;
+            padding: 7px 8px;
             background: #1c2530;
             color: #fff;
             border: 1px solid #37474f;
             border-radius: 6px;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: bold;
             outline: none;
         }
-        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
-        button {
-            flex: 1;
-            padding: 11px;
-            border: none;
-            border-radius: 8px;
+        .timer-box {
+            background: #05080b;
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1px solid #1e2832;
+            font-family: monospace;
             font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
+            font-size: 13px;
+            color: #ffca28;
         }
-        button:active { transform: scale(0.97); }
+        .price-card {
+            background: #05080b;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #1e2832;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ind-row { display: flex; gap: 5px; margin-bottom: 8px; }
+        .ind-box {
+            flex: 1;
+            background: #05080b;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #1e2832;
+            text-align: center;
+        }
+        .sig-box {
+            padding: 10px;
+            background: #070b0f;
+            border-radius: 8px;
+            border: 1px solid #37474f;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
 
 <div class="panel">
     <div class="header">
-        <div style="display:flex; align-items:center; gap:7px;">
-            <span style="height:9px; width:9px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:13px; color:#00e676;">5S CANDLE & VALUE POINTER</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+            <span id="dot" style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
+            <span style="font-weight:bold; font-size:12px; color:#00e676;">REAL M1 ENTRY ENGINE</span>
         </div>
-        <span id="t-5s" style="color:#ffca28; font-weight:bold; font-family:monospace; font-size:14px;">00:05</span>
+        <span style="font-size:10px; color:#90a4ae;">LIVE FEED</span>
     </div>
 
     <div class="body">
-        <div style="margin-bottom: 10px;">
-            <select id="asset-sel">
-                <option value="1.08500">EUR/USD (OTC)</option>
-                <option value="1.26400">GBP/USD (OTC)</option>
-                <option value="2625.50">GOLD / XAUUSD</option>
-                <option value="94200.0">BTC/USD</option>
+        <div class="row">
+            <select id="pair-sel">
+                <option value="EURUSD=X">EUR/USD</option>
+                <option value="GBPUSD=X">GBP/USD</option>
+                <option value="USDJPY=X">USD/JPY</option>
+                <option value="AUDUSD=X">AUD/USD</option>
+                <option value="USDCAD=X">USD/CAD</option>
+                <option value="EURJPY=X">EUR/JPY</option>
+                <option value="GBPJPY=X">GBP/JPY</option>
+                <option value="NZDUSD=X">NZD/USD</option>
             </select>
+            <div id="m1-timer" class="timer-box">00:59</div>
         </div>
 
-        <div class="box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <div>
-                    <div style="font-size:10px; color:#90a4ae;">LIVE PRICE</div>
-                    <div id="l-prc" style="font-size:22px; font-weight:bold; font-family:monospace; color:#00e676;">1.08500</div>
-                </div>
-                <div style="width:70px; height:60px; background:#0b0f14; border:1px solid #1e2832; border-radius:8px; position:relative; display:flex; justify-content:center; align-items:center;">
-                    <div id="c-wk" style="position:absolute; width:2px; height:40px; background:#00e676;"></div>
-                    <div id="c-bd" style="position:absolute; width:18px; height:16px; background:#00e676; border-radius:2px; transition:all 0.3s ease;"></div>
-                </div>
+        <div class="price-card">
+            <div>
+                <div style="font-size:9px; color:#90a4ae;">REAL MARKET PRICE</div>
+                <div id="live-price" style="font-size:18px; font-weight:bold; font-family:monospace; color:#fff;">Loading...</div>
             </div>
-
-            <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:5px; font-weight:bold;">
-                <span style="color:#ff5252;">▼ DOWN</span>
-                <span id="p-st" style="color:#ffca28;">NORMAL FLOW</span>
-                <span style="color:#00e676;">UP ▲</span>
-            </div>
-            <div style="position:relative; width:100%; height:12px; background:linear-gradient(90deg, #ff5252 0%, #37474f 50%, #00e676 100%); border-radius:6px;">
-                <div style="position:absolute; left:50%; top:-2px; bottom:-2px; width:2px; background:#fff; opacity:0.6;"></div>
-                <div id="v-ptr" style="position:absolute; left:50%; top:-4px; width:7px; height:20px; background:#fff; border:1px solid #000; border-radius:3px; transform:translateX(-50%); transition:left 0.3s ease; box-shadow:0 0 8px #fff;"></div>
+            <div style="text-align:right;">
+                <div style="font-size:9px; color:#90a4ae;">ENTRY WINDOW</div>
+                <div id="entry-win" style="font-size:11px; font-weight:bold; color:#ffca28;">WAIT CLOSE</div>
             </div>
         </div>
 
-        <div class="box" style="margin-bottom:0;">
-            <label style="display:block; color:#b0bec5; font-size:11px; margin-bottom:5px;">Point Value (পয়েন্ট লিখুন):</label>
-            <input id="pt-in" type="number" value="30" min="1" max="100" placeholder="Enter points (1-100)">
-            <div class="btn-row">
-                <button id="b-up" style="background:#00c853; color:#000;">▲ UP</button>
-                <button id="b-dn" style="background:#ff5252; color:#fff;">▼ DOWN</button>
+        <div class="ind-row">
+            <div class="ind-box">
+                <div style="font-size:9px; color:#90a4ae;">RSI (14)</div>
+                <div id="rsi-val" style="font-size:12px; font-weight:bold;">--</div>
             </div>
+            <div class="ind-box">
+                <div style="font-size:9px; color:#90a4ae;">EMA 9/21</div>
+                <div id="ema-val" style="font-size:12px; font-weight:bold;">--</div>
+            </div>
+            <div class="ind-box">
+                <div style="font-size:9px; color:#90a4ae;">CANDLE</div>
+                <div id="cnd-val" style="font-size:12px; font-weight:bold;">--</div>
+            </div>
+        </div>
+
+        <div id="sig-box" class="sig-box">
+            <div style="font-size:9px; color:#90a4ae; margin-bottom:3px;">NEXT M1 CANDLE ENTRY</div>
+            <div id="sig-text" style="font-size:15px; font-weight:bold; color:#ffca28;">FETCHING REAL DATA...</div>
+            <div id="sig-sub" style="font-size:10px; color:#b0bec5; margin-top:3px;">Syncing with live forex feed</div>
         </div>
     </div>
 </div>
 
 <script>
-    let bp = 1.08500, cp = bp, ot = 0, od = 0, op = 0;
+    let currentSymbol = 'EURUSD=X';
 
-    document.getElementById('b-up').onclick = () => {
-        op = Math.min(100, Math.max(1, parseFloat(document.getElementById('pt-in').value) || 25));
-        od = 1;
-        ot = 5;
-    };
-
-    document.getElementById('b-dn').onclick = () => {
-        op = Math.min(100, Math.max(1, parseFloat(document.getElementById('pt-in').value) || 25));
-        od = -1;
-        ot = 5;
-    };
-
-    document.getElementById('asset-sel').onchange = function() {
-        bp = parseFloat(this.value);
-        cp = bp;
-        ot = 0;
-        od = 0;
-    };
-
-    setInterval(() => {
-        const pe = document.getElementById('l-prc');
-        const cb = document.getElementById('c-bd');
-        const cw = document.getElementById('c-wk');
-        const vp = document.getElementById('v-ptr');
-        const ps = document.getElementById('p-st');
-        const tm = document.getElementById('t-5s');
-
-        const rem = 5 - (new Date().getSeconds() % 5);
-        tm.innerText = '00:0' + rem;
-        tm.style.color = rem === 1 ? '#ff5252' : '#ffca28';
-
-        const dec = bp < 10 ? 5 : (bp < 5000 ? 2 : 1);
-        const su = bp * 0.00005;
-
-        let pp = 50, ch = 16, up = true;
-
-        if (ot > 0) {
-            ot--;
-            cp = bp + (od * (op / 20) * su * 4);
-            up = od === 1;
-            const off = Math.min(46, (op / 100) * 46);
-            pp = up ? 50 + off : 50 - off;
-            ch = Math.min(48, Math.max(14, (op / 100) * 48));
-            ps.innerText = (up ? '▲ +' : '▼ -') + op + ' PTS (' + (ot + 1) + 's)';
-            ps.style.color = up ? '#00e676' : '#ff5252';
-            if (ot === 0) od = 0;
-        } else {
-            const rw = (Math.random() - 0.5) * 2;
-            cp = bp + (rw * su);
-            up = cp >= bp;
-            pp = 50 + (rw * 20);
-            ch = 12 + Math.abs(rw * 16);
-            ps.innerText = 'NORMAL FLOW';
-            ps.style.color = '#ffca28';
+    function calcEMA(prices, period) {
+        const k = 2 / (period + 1);
+        let ema = prices[0];
+        for (let i = 1; i < prices.length; i++) {
+            ema = prices[i] * k + ema * (1 - k);
         }
+        return ema;
+    }
 
-        const col = up ? '#00e676' : '#ff5252';
-        pe.innerText = cp.toFixed(dec);
-        pe.style.color = col;
-        cb.style.background = col;
-        cb.style.height = ch + 'px';
-        cb.style.transform = up ? 'translateY(-5px)' : 'translateY(5px)';
-        cw.style.background = col;
-        cw.style.height = (ch + 14) + 'px';
-        vp.style.left = pp + '%';
+    function calcRSI(prices, period = 14) {
+        if (prices.length <= period) return 50;
+        let gains = 0, losses = 0;
+        for (let i = 1; i <= period; i++) {
+            const d = prices[i] - prices[i - 1];
+            if (d >= 0) gains += d; else losses -= d;
+        }
+        let avgG = gains / period, avgL = losses / period;
+        for (let i = period + 1; i < prices.length; i++) {
+            const d = prices[i] - prices[i - 1];
+            avgG = ((avgG * (period - 1)) + (d >= 0 ? d : 0)) / period;
+            avgL = ((avgL * (period - 1)) + (d < 0 ? -d : 0)) / period;
+        }
+        if (avgL === 0) return 100;
+        return 100 - (100 / (1 + (avgG / avgL)));
+    }
+
+    async function updateRealMarket() {
+        const priceEl = document.getElementById('live-price');
+        const rsiEl = document.getElementById('rsi-val');
+        const emaEl = document.getElementById('ema-val');
+        const cndEl = document.getElementById('cnd-val');
+        const sigText = document.getElementById('sig-text');
+        const sigSub = document.getElementById('sig-sub');
+        const sigBox = document.getElementById('sig-box');
+
+        try {
+            const yfUrl = `https://yahoo.com{currentSymbol}?interval=1m&range=1d`;
+            const proxyUrl = `https://corsproxy.io{encodeURIComponent(yfUrl)}`;
+            const res = await fetch(proxyUrl);
+            const json = await res.json();
+
+            const quote = json.chart.result[0].indicators.quote[0];
+            let closes = [], opens = [];
+            for (let i = 0; i < quote.close.length; i++) {
+                if (quote.close[i] !== null && quote.open[i] !== null) {
+                    closes.push(quote.close[i]);
+                    opens.push(quote.open[i]);
+                }
+            }
+
+            if (closes.length < 25) {
+                sigText.innerText = 'MARKET CLOSED';
+                sigText.style.color = '#ffca28';
+                sigSub.innerText = 'Real Forex is closed on weekends';
+                return;
+            }
+
+            closes = closes.slice(-60);
+            opens = opens.slice(-60);
+
+            const lastPrice = closes[closes.length - 1];
+            const lastOpen = opens[opens.length - 1];
+            const dec = currentSymbol.includes('JPY') ? 3 : 5;
+
+            priceEl.innerText = lastPrice.toFixed(dec);
+            const isGreen = lastPrice >= lastOpen;
+            priceEl.style.color = isGreen ? '#00e676' : '#ff5252';
+            cndEl.innerText = isGreen ? 'GREEN' : 'RED';
+            cndEl.style.color = isGreen ? '#00e676' : '#ff5252';
+
+            const rsi = calcRSI(closes, 14);
+            const ema9 = calcEMA(closes, 9);
+            const ema21 = calcEMA(closes, 21);
+
+            rsiEl.innerText = rsi.toFixed(1);
+            rsiEl.style.color = rsi >= 70 ? '#ff5252' : (rsi <= 30 ? '#00e676' : '#fff');
+
+            const isUp = ema9 > ema21;
+            emaEl.innerText = isUp ? '▲ UP' : '▼ DOWN';
+            emaEl.style.color = isUp ? '#00e676' : '#ff5252';
+
+            // টেকনিক্যাল কনফার্মেশন ভিত্তিক রিয়েল এন্ট্রি লজিক
+            if (rsi <= 30) {
+                sigText.innerText = '▲ CALL ENTRY (REVERSAL)';
+                sigText.style.color = '#00e676';
+                sigBox.style.borderColor = '#00e676';
+                sigSub.innerText = 'Oversold RSI (<30) • Enter at 00:01';
+            } else if (rsi >= 70) {
+                sigText.innerText = '▼ PUT ENTRY (REVERSAL)';
+                sigText.style.color = '#ff5252';
+                sigBox.style.borderColor = '#ff5252';
+                sigSub.innerText = 'Overbought RSI (>70) • Enter at 00:01';
+            } else if (isUp && rsi > 53 && rsi < 68 && isGreen) {
+                sigText.innerText = '▲ CALL ENTRY (TREND)';
+                sigText.style.color = '#00e676';
+                sigBox.style.borderColor = '#00e676';
+                sigSub.innerText = 'EMA9>21 + Bullish M1 • Enter at 00:01';
+            } else if (!isUp && rsi < 47 && rsi > 32 && !isGreen) {
+                sigText.innerText = '▼ PUT ENTRY (TREND)';
+                sigText.style.color = '#ff5252';
+                sigBox.style.borderColor = '#ff5252';
+                sigSub.innerText = 'EMA9<21 + Bearish M1 • Enter at 00:01';
+            } else {
+                sigText.innerText = '⏸️ NO ENTRY (WAIT)';
+                sigText.style.color = '#ffca28';
+                sigBox.style.borderColor = '#37474f';
+                sigSub.innerText = 'Weak setup — avoiding false entry';
+            }
+        } catch (e) {
+            sigSub.innerText = 'Refreshing live feed...';
+        }
+    }
+
+    document.getElementById('pair-sel').onchange = function() {
+        currentSymbol = this.value;
+        document.getElementById('live-price').innerText = 'Loading...';
+        updateRealMarket();
+    };
+
+    updateRealMarket();
+    setInterval(updateRealMarket, 2500);
+
+    // M1 টাইমার ও এন্ট্রি উইন্ডো অ্যালার্ট
+    setInterval(() => {
+        const secLeft = 60 - new Date().getSeconds();
+        const fmt = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
+        const tEl = document.getElementById('m1-timer');
+        const wEl = document.getElementById('entry-win');
+        tEl.innerText = fmt;
+
+        if (secLeft <= 7) {
+            tEl.style.color = '#00e676';
+            wEl.innerText = '⚡ READY NOW';
+            wEl.style.color = '#00e676';
+        } else {
+            tEl.style.color = '#ffca28';
+            wEl.innerText = 'WAIT CLOSE';
+            wEl.style.color = '#ffca28';
+        }
     }, 1000);
 </script>
 
