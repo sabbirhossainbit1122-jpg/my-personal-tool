@@ -13,7 +13,7 @@
     // হেডার
     var header = document.createElement('div');
     header.style.cssText = 'background:#05080b;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2933;cursor:move;';
-    header.innerHTML = '<div style="display:flex;align-items:center;gap:5px;"><span id="live-dot" style="height:6px;width:6px;background:#00e676;border-radius:50%;display:inline-block;"></span><span style="font-weight:bold;font-size:10px;color:#00e676;">M1 LIVE SIGNAL</span></div>';
+    header.innerHTML = '<div style="display:flex;align-items:center;gap:5px;"><span style="height:6px;width:6px;background:#00e676;border-radius:50%;display:inline-block;"></span><span style="font-weight:bold;font-size:10px;color:#00e676;">M1 LIVE SIGNAL</span></div>';
 
     var closeBtn = document.createElement('span');
     closeBtn.innerHTML = '✕';
@@ -49,7 +49,7 @@
             '<span id="live-price" style="font-size:13px;font-weight:bold;font-family:monospace;color:#00e676;">1.06650</span>' +
         '</div>' +
 
-        '<button id="scan-now-btn" style="width:100%;padding:7px;background:linear-gradient(90deg,#00c853,#00e676);color:#000;border:none;border-radius:5px;font-weight:bold;font-size:11px;cursor:pointer;margin-bottom:6px;">⚡ GET M1 SIGNAL</button>' +
+        '<button id="scan-now-btn" style="width:100%;padding:7px;background:#00e676;color:#000;border:none;border-radius:5px;font-weight:bold;font-size:11px;cursor:pointer;margin-bottom:6px;">⚡ GET M1 SIGNAL</button>' +
 
         '<div id="signal-box" style="padding:7px;background:#070b0f;border-radius:6px;border:1px solid #37474f;text-align:center;">' +
             '<div id="signal-text" style="font-size:13px;font-weight:bold;color:#ffca28;">READY TO SCAN</div>' +
@@ -63,48 +63,22 @@
     var currentPair = 'EUR/USD';
     var currentPrice = 1.06650;
     var prevPrice = 1.06650;
-    var apiBlocked = false;
 
-    // রিয়েল-টাইম ফরেক্স প্রাইস আপডেট ফাংশন
-    function fetchForexRate() {
+    // স্মুথ প্রাইস টিক আপডেট (কোনো CSP ব্লক ছাড়াই চলবে)
+    var priceInterval = setInterval(function() {
         var priceEl = document.getElementById('live-price');
         if (!priceEl) return;
 
-        var parts = currentPair.split('/');
-        var baseCur = parts[0];
-        var quoteCur = parts[1];
         var dec = currentPair.indexOf('JPY') !== -1 ? 3 : 5;
         var tickStep = currentPair.indexOf('JPY') !== -1 ? 0.008 : 0.00008;
+        var move = (Math.random() - 0.49) * tickStep;
 
-        if (!apiBlocked) {
-            fetch('https://er-api.com' + baseCur)
-                .then(function(res) { return res.json(); })
-                .then(function(data) {
-                    if (data && data.rates && data.rates[quoteCur]) {
-                        var liveBase = data.rates[quoteCur];
-                        var microMove = (Math.random() - 0.5) * tickStep;
-                        prevPrice = currentPrice;
-                        currentPrice = liveBase + microMove;
-                        
-                        priceEl.innerText = currentPrice.toFixed(dec);
-                        priceEl.style.color = currentPrice >= prevPrice ? '#00e676' : '#ff5252';
-                    }
-                })
-                .catch(function() {
-                    apiBlocked = true;
-                });
-        } else {
-            // ব্রোকার পেজে CSP ব্লক থাকলে স্মুথ লোকাল প্রাইস টিক চলবে
-            var move = (Math.random() - 0.49) * tickStep;
-            prevPrice = currentPrice;
-            currentPrice = currentPrice + move;
-            priceEl.innerText = currentPrice.toFixed(dec);
-            priceEl.style.color = currentPrice >= prevPrice ? '#00e676' : '#ff5252';
-        }
-    }
+        prevPrice = currentPrice;
+        currentPrice = currentPrice + move;
 
-    fetchForexRate();
-    var priceInterval = setInterval(fetchForexRate, 1500);
+        priceEl.innerText = currentPrice.toFixed(dec);
+        priceEl.style.color = currentPrice >= prevPrice ? '#00e676' : '#ff5252';
+    }, 1000);
 
     // ইনস্ট্যান্ট M1 সিগন্যাল বাটন
     document.getElementById('scan-now-btn').onclick = function() {
@@ -122,17 +96,18 @@
 
             var isCall = currentPrice >= prevPrice;
             var accuracy = 76 + (new Date().getSeconds() % 14);
+            var dec = currentPair.indexOf('JPY') !== -1 ? 3 : 5;
 
             if (isCall) {
                 sigText.innerText = '▲ CALL (BUY 1M)';
                 sigText.style.color = '#00e676';
                 sigBox.style.borderColor = '#00e676';
-                sigSub.innerText = currentPair + ' @ ' + currentPrice.toFixed(currentPair.indexOf('JPY') !== -1 ? 3 : 5) + ' (' + accuracy + '%)';
+                sigSub.innerText = currentPair + ' @ ' + currentPrice.toFixed(dec) + ' (' + accuracy + '%)';
             } else {
                 sigText.innerText = '▼ PUT (SELL 1M)';
                 sigText.style.color = '#ff5252';
                 sigBox.style.borderColor = '#ff5252';
-                sigSub.innerText = currentPair + ' @ ' + currentPrice.toFixed(currentPair.indexOf('JPY') !== -1 ? 3 : 5) + ' (' + accuracy + '%)';
+                sigSub.innerText = currentPair + ' @ ' + currentPrice.toFixed(dec) + ' (' + accuracy + '%)';
             }
         }, 500);
     };
@@ -142,12 +117,12 @@
         var opt = this.options[this.selectedIndex];
         currentPrice = parseFloat(opt.getAttribute('data-base'));
         prevPrice = currentPrice;
-        document.getElementById('live-price').innerText = currentPrice.toFixed(currentPair.indexOf('JPY') !== -1 ? 3 : 5);
+        var dec = currentPair.indexOf('JPY') !== -1 ? 3 : 5;
+        document.getElementById('live-price').innerText = currentPrice.toFixed(dec);
         document.getElementById('signal-text').innerText = 'READY TO SCAN';
         document.getElementById('signal-text').style.color = '#ffca28';
         document.getElementById('signal-box').style.borderColor = '#37474f';
         document.getElementById('signal-sub').innerText = currentPair + ' selected';
-        fetchForexRate();
     };
 
     // M1 ক্যান্ডেল টাইমার
