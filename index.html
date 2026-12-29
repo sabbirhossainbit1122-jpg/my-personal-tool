@@ -114,13 +114,15 @@
 </div>
 
 <script>
+    var tvBase = 'https://' + 'tradingview.com' + '/external-embedding/';
+
     function loadTradingViewWidgets(symbol) {
-        // ১. লাইভ প্রাইস উইজেট লোড (সঠিক TradingView Embed পাথসহ)
+        // ১. লাইভ প্রাইস উইজেট
         var priceBox = document.getElementById('tv-price-box');
         priceBox.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
         var s1 = document.createElement('script');
         s1.type = 'text/javascript';
-        s1.src = 'https://tradingview.com';
+        s1.src = tvBase + 'embed-widget-single-quote.js';
         s1.async = true;
         s1.text = JSON.stringify({
             "symbol": symbol,
@@ -131,12 +133,12 @@
         });
         priceBox.querySelector('.tradingview-widget-container').appendChild(s1);
 
-        // ২. ১-মিনিট (1m) টেকনিক্যাল অ্যানালাইসিস ও সিগন্যাল মিটার লোড
+        // ২. ১-মিনিট (1m) টেকনিক্যাল সিগন্যাল মিটার
         var taBox = document.getElementById('tv-ta-box');
         taBox.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
         var s2 = document.createElement('script');
         s2.type = 'text/javascript';
-        s2.src = 'https://tradingview.com';
+        s2.src = tvBase + 'embed-widget-technical-analysis.js';
         s2.async = true;
         s2.text = JSON.stringify({
             "interval": "1m",
@@ -152,15 +154,12 @@
         taBox.querySelector('.tradingview-widget-container').appendChild(s2);
     }
 
-    // প্রথমবার ডিফল্ট EUR/USD লোড
     loadTradingViewWidgets('FX:EURUSD');
 
-    // পেয়ার পরিবর্তন করলে সাথে সাথে লাইভ প্রাইস ও মিটার বদলাবে
     document.getElementById('pair-sel').onchange = function() {
         loadTradingViewWidgets(this.value);
     };
 
-    // M1 ক্যান্ডেল কাউন্টডাউন টাইমার
     setInterval(function() {
         var secLeft = 60 - new Date().getSeconds();
         var fmt = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
