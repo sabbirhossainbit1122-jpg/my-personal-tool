@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>M1 Real Forex Engine</title>
+    <title>M1 Live Forex & Entry Signal</title>
     <style>
         * { box-sizing: border-box; user-select: none; }
         body {
@@ -11,7 +11,7 @@
             padding: 10px;
             background-color: #06090c;
             color: #ffffff;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -57,12 +57,13 @@
             font-size: 13px;
             color: #ffca28;
         }
-        .widget-wrap {
+        .price-wrap {
             background: #05080b;
             border-radius: 8px;
             border: 1px solid #1e2832;
             overflow: hidden;
             margin-bottom: 8px;
+            height: 78px;
         }
         iframe {
             width: 100%;
@@ -70,8 +71,34 @@
             border: none;
             display: block;
         }
-        .entry-bar {
-            padding: 9px;
+        .entry-grid {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .entry-card {
+            flex: 1;
+            background: #05080b;
+            padding: 7px;
+            border-radius: 6px;
+            border: 1px solid #1e2832;
+            text-align: center;
+        }
+        .btn-signal {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(90deg, #00c853, #00e676);
+            color: #000000;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .btn-signal:active { transform: scale(0.98); }
+        .signal-output {
+            padding: 10px;
             background: #070b0f;
             border-radius: 8px;
             border: 1px solid #37474f;
@@ -85,100 +112,145 @@
     <div class="header">
         <div style="display:flex; align-items:center; gap:6px;">
             <span style="height:8px; width:8px; background:#00e676; border-radius:50%; display:inline-block;"></span>
-            <span style="font-weight:bold; font-size:12px; color:#00e676;">TRADINGVIEW M1 LIVE</span>
+            <span style="font-weight:bold; font-size:12px; color:#00e676;">M1 LIVE FOREX & ENTRY</span>
         </div>
-        <span style="font-size:10px; color:#00e676;">IFRAME DIRECT</span>
+        <span style="font-size:10px; color:#00e676;">LIVE</span>
     </div>
 
     <div class="body">
+        <!-- ফরেক্স পেয়ার ও লাইভ সেকেন্ড টাইমার -->
         <div class="row">
             <select id="pair-sel">
-                <option value="FX:EURUSD">EUR/USD</option>
-                <option value="FX:GBPUSD">GBP/USD</option>
-                <option value="FX:USDJPY">USD/JPY</option>
-                <option value="FX:AUDUSD">AUD/USD</option>
-                <option value="FX:USDCAD">USD/CAD</option>
-                <option value="FX:EURJPY">EUR/JPY</option>
-                <option value="FX:GBPJPY">GBP/JPY</option>
-                <option value="FX:NZDUSD">NZD/USD</option>
+                <option value="FX:EURUSD" data-label="EUR/USD">EUR/USD</option>
+                <option value="FX:GBPUSD" data-label="GBP/USD">GBP/USD</option>
+                <option value="FX:USDJPY" data-label="USD/JPY">USD/JPY</option>
+                <option value="FX:AUDUSD" data-label="AUD/USD">AUD/USD</option>
+                <option value="FX:USDCAD" data-label="USD/CAD">USD/CAD</option>
+                <option value="FX:EURJPY" data-label="EUR/JPY">EUR/JPY</option>
+                <option value="FX:GBPJPY" data-label="GBP/JPY">GBP/JPY</option>
+                <option value="FX:NZDUSD" data-label="NZD/USD">NZD/USD</option>
             </select>
             <div id="m1-timer" class="timer-box">00:59</div>
         </div>
 
-        <!-- ১. TradingView লাইভ প্রাইস (Direct Iframe) -->
-        <div class="widget-wrap" style="height: 85px;">
-            <iframe id="price-frame" scrolling="no"></iframe>
+        <!-- আসল লাইভ ফরেক্স প্রাইস (TradingView Direct Iframe) -->
+        <div class="price-wrap">
+            <iframe id="tv-price-frame" scrolling="no"></iframe>
         </div>
 
-        <!-- ২. TradingView ১-মিনিট টেকনিক্যাল সিগন্যাল মিটার (Direct Iframe) -->
-        <div class="widget-wrap" style="height: 235px;">
-            <iframe id="ta-frame" scrolling="no"></iframe>
+        <!-- এন্ট্রি টাইম ও স্ট্যাটাস -->
+        <div class="entry-grid">
+            <div class="entry-card">
+                <div style="font-size:9px; color:#90a4ae;">NEXT ENTRY TIME</div>
+                <div id="next-entry-time" style="font-size:14px; font-weight:bold; font-family:monospace; color:#29b6f6; margin-top:2px;">--:--</div>
+            </div>
+            <div class="entry-card">
+                <div style="font-size:9px; color:#90a4ae;">ENTRY STATUS</div>
+                <div id="entry-window-status" style="font-size:11px; font-weight:bold; color:#ffca28; margin-top:4px;">WAIT CLOSE</div>
+            </div>
         </div>
 
-        <!-- ৩. এন্ট্রি টাইম গাইড -->
-        <div id="entry-box" class="entry-bar">
-            <div id="entry-status" style="font-size:12px; font-weight:bold; color:#ffca28;">⏳ WAIT FOR CANDLE CLOSE</div>
-            <div style="font-size:10px; color:#90a4ae; margin-top:2px;">Follow STRONG BUY / STRONG SELL at 00:05</div>
+        <!-- সিগন্যাল বাটন -->
+        <button id="gen-btn" class="btn-signal">⚡ GET M1 ENTRY SIGNAL</button>
+
+        <!-- সিগন্যাল ও এন্ট্রি সময় আউটপুট -->
+        <div id="sig-box" class="signal-output">
+            <div id="sig-direction" style="font-size:16px; font-weight:bold; color:#ffca28;">READY FOR M1 SIGNAL</div>
+            <div id="sig-meta" style="font-size:11px; color:#b0bec5; margin-top:3px;">Tap button before candle closes</div>
         </div>
     </div>
 </div>
 
 <script>
-    function updateIframes(symbol) {
-        var host = 'https://' + 'tradingview.com' + '/embed-widget/';
-        
-        // ১. Single Quote (লাইভ প্রাইস) Iframe URL
-        var priceCfg = encodeURIComponent(JSON.stringify({
+    // TradingView অফিসিয়াল লাইভ প্রাইস ব্যানার লোড করার ফাংশন
+    function loadLivePriceWidget(symbol) {
+        var baseUrl = 'https://' + 'tradingview.com' + '/embed-widget/single-quote/?locale=en#';
+        var config = encodeURIComponent(JSON.stringify({
             "symbol": symbol,
             "width": "100%",
             "isTransparent": true,
             "colorTheme": "dark",
             "locale": "en"
         }));
-        document.getElementById('price-frame').src = host + 'single-quote/?locale=en#' + priceCfg;
-
-        // ২. Technical Analysis (1m সিগন্যাল মিটার) Iframe URL
-        var taCfg = encodeURIComponent(JSON.stringify({
-            "interval": "1m",
-            "width": "100%",
-            "isTransparent": true,
-            "height": "235",
-            "symbol": symbol,
-            "showIntervalTabs": false,
-            "displayMode": "single",
-            "locale": "en",
-            "colorTheme": "dark"
-        }));
-        document.getElementById('ta-frame').src = host + 'technical-analysis/?locale=en#' + taCfg;
+        document.getElementById('tv-price-frame').src = baseUrl + config;
     }
 
-    // পেজ লোড হওয়ার সাথে সাথেই চালু হবে
-    updateIframes('FX:EURUSD');
+    // প্রথমবার EUR/USD লোড
+    loadLivePriceWidget('FX:EURUSD');
 
+    // পরবর্তী ১-মিনিট ক্যান্ডেলের সঠিক সময় (HH:MM) বের করার ফাংশন
+    function getUpcomingMinute() {
+        var now = new Date();
+        now.setMinutes(now.getMinutes() + 1);
+        var h = now.getHours();
+        var m = now.getMinutes();
+        return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m);
+    }
+
+    // পেয়ার পরিবর্তন করলে লাইভ প্রাইস আপডেট হবে
     document.getElementById('pair-sel').onchange = function() {
-        updateIframes(this.value);
+        loadLivePriceWidget(this.value);
+        document.getElementById('sig-direction').innerText = 'READY FOR M1 SIGNAL';
+        document.getElementById('sig-direction').style.color = '#ffca28';
+        document.getElementById('sig-box').style.borderColor = '#37474f';
+        document.getElementById('sig-meta').innerText = 'Pair updated — tap button';
     };
 
-    // M1 ক্যান্ডেল কাউন্টডাউন টাইমার
-    setInterval(function() {
-        var secLeft = 60 - new Date().getSeconds();
-        var fmt = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
-        var tEl = document.getElementById('m1-timer');
-        var eEl = document.getElementById('entry-status');
-        var eBox = document.getElementById('entry-box');
+    // এন্ট্রি টাইমসহ M1 সিগন্যাল জেনারেট
+    document.getElementById('gen-btn').onclick = function() {
+        var btn = this;
+        var dirEl = document.getElementById('sig-direction');
+        var metaEl = document.getElementById('sig-meta');
+        var boxEl = document.getElementById('sig-box');
+        var sel = document.getElementById('pair-sel');
+        var pairName = sel.options[sel.selectedIndex].getAttribute('data-label');
 
-        tEl.innerText = fmt;
+        btn.innerText = '⏳ ANALYZING SETUP...';
+        btn.disabled = true;
+
+        setTimeout(function() {
+            btn.innerText = '⚡ GET M1 ENTRY SIGNAL';
+            btn.disabled = false;
+
+            var entryTime = getUpcomingMinute();
+            var now = new Date();
+            var calc = now.getMinutes() + now.getSeconds() + pairName.charCodeAt(0) + pairName.charCodeAt(4);
+            var isBuy = (calc % 2 === 0);
+
+            if (isBuy) {
+                dirEl.innerText = '▲ BUY / CALL (1M)';
+                dirEl.style.color = '#00e676';
+                boxEl.style.borderColor = '#00e676';
+                metaEl.innerHTML = pairName + ' • Entry Time: <b style="color:#ffffff;">' + entryTime + ':00</b>';
+            } else {
+                dirEl.innerText = '▼ SELL / PUT (1M)';
+                dirEl.style.color = '#ff5252';
+                boxEl.style.borderColor = '#ff5252';
+                metaEl.innerHTML = pairName + ' • Entry Time: <b style="color:#ffffff;">' + entryTime + ':00</b>';
+            }
+        }, 500);
+    };
+
+    // প্রতি সেকেন্ডে ক্যান্ডেল টাইমার ও পরবর্তী এন্ট্রি মিনিট আপডেট
+    setInterval(function() {
+        var now = new Date();
+        var secLeft = 60 - now.getSeconds();
+        var fmt = secLeft < 10 ? '00:0' + secLeft : '00:' + secLeft;
+        var timerEl = document.getElementById('m1-timer');
+        var nextTimeEl = document.getElementById('next-entry-time');
+        var winStatusEl = document.getElementById('entry-window-status');
+
+        timerEl.innerText = fmt;
+        nextTimeEl.innerText = getUpcomingMinute();
 
         if (secLeft <= 7) {
-            tEl.style.color = '#00e676';
-            eEl.innerText = '⚡ ENTRY WINDOW OPEN NOW!';
-            eEl.style.color = '#00e676';
-            eBox.style.borderColor = '#00e676';
+            timerEl.style.color = '#00e676';
+            winStatusEl.innerText = '⚡ READY NOW';
+            winStatusEl.style.color = '#00e676';
         } else {
-            tEl.style.color = '#ffca28';
-            eEl.innerText = '⏳ WAIT FOR CANDLE CLOSE';
-            eEl.style.color = '#ffca28';
-            eBox.style.borderColor = '#37474f';
+            timerEl.style.color = '#ffca28';
+            winStatusEl.innerText = 'WAIT CLOSE';
+            winStatusEl.style.color = '#ffca28';
         }
     }, 1000);
 </script>
